@@ -15,7 +15,12 @@
 | 핵심 기술 | Unity EditorWindow, Photon, BLE, MediaPipe, JSON, UDP·TCP, Node.js·Express, ODBC·Database |
 | 직접 구현·재구성 | BPM 채보 제작·인게임 스폰, BLE 검색·연결·구독·재연결 및 6개 입력 시각화, 관절 좌표 가공·스케일 조정·UDP 전달, Unity–서버 API 연동 |
 
-[![인터랙티브 코드맵](assets/navigation/code-map-link.svg)](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/)
+<table>
+  <tr>
+    <td><a href="https://sj97p.github.io/Interactive-Game-Systems-CodeMap/"><img src="assets/navigation/code-map-link.svg" width="420" alt="인터랙티브 코드맵"></a></td>
+    <td><a href="https://sj97p.github.io/Interactive-Game-Systems-CodeMap/demos/"><img src="assets/navigation/demo-lab-link.svg" width="420" alt="데모 랩"></a></td>
+  </tr>
+</table>
 
 <details>
 <summary>주요 사례 바로가기</summary>
