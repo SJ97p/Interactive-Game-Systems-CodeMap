@@ -150,7 +150,7 @@ const nodes = {
     issue: "실시간 키 입력의 개별 float 시점만 저장하면 박자 의미가 사라지고, 기록 시점 자체가 편집 기준이 됩니다.",
     final: "초당 박자 길이와 오프셋을 기준으로 음악 위치와 노트 타이밍을 대응시켰습니다.",
     next: "공개 데모에서 BPM·Offset에 따라 노트의 박자 위치가 재생 시간으로 바뀌는 흐름을 확인할 수 있습니다.",
-    graph: graph(['B["BPM"] --> T["Seconds per beat"]', 'O["Offset"] --> C["Beat clock"]', 'T --> C', 'C --> N["Note timing"]']),
+    graph: graph(['B["BPM"] --> T["박자당 초"]', 'O["오프셋"] --> C["박자 기준 시계"]', 'T --> C', 'C --> N["노트 시점"]']),
     notes: [designNotes.rhythmModel]
   },
 
@@ -161,7 +161,7 @@ const nodes = {
     issue: "데이터와 장면 편집이 분리돼 있으면 반복 작업과 실수가 늘어납니다.",
     final: "곡 메타데이터, 활성 레인, 기록, 시각 편집과 JSON 내보내기를 한 흐름으로 묶었습니다.",
     next: "공개 데모는 원본 Unity 에디터와 구분되는 웹 예제로, 박자 기준의 편집 흐름을 재구성했습니다.",
-    graph: graph(['S["Song metadata"] --> W["EditorWindow"]', 'R["Record input"] --> W', 'W --> V["Validate"]', 'V --> X["Export JSON"]']),
+    graph: graph(['S["곡 메타데이터"] --> W["EditorWindow"]', 'R["입력 기록"] --> W', 'W --> V["검증"]', 'V --> X["JSON 내보내기"]']),
     notes: [designNotes.rhythmTool]
   },
 
@@ -172,7 +172,7 @@ const nodes = {
     issue: "실시간 키 입력으로 기록한 절대 시간값이 그대로 스폰 기준이 됐습니다.",
     final: "BPM 단위의 음악 위치를 기준으로 노트가 출력되도록 런타임 방식을 변경했습니다.",
     next: "공개 데모는 테스트 패턴을 사용해 제작 기준과 재생 위치의 관계를 보여줍니다.",
-    graph: graph(['J["Chart data"] --> C["Beat clock"]', 'C --> S["Scheduler"]', 'S --> L["Lane spawn"]']),
+    graph: graph(['J["채보 데이터"] --> C["박자 기준 시계"]', 'C --> S["시점 예약"]', 'S --> L["레인별 노트 생성"]']),
     notes: [designNotes.rhythmModel]
   },
 
@@ -205,7 +205,7 @@ const nodes = {
     issue: "기존 코드는 완성된 설정 화면과 재시도 흐름을 제공하지 않았습니다.",
     final: "장치 목록, 현재 장치, 연결 및 데이터 구독 상태를 UI가 소비할 수 있도록 확장했습니다.",
     next: "기존 연결 모듈과 BLE 플러그인을 활용하고, 빌드 환경에 맞춘 수정과 진단 UI 연결을 담당했습니다.",
-    graph: graph(['S["Scan"] --> D["Select device"]', 'D --> C["Connect"]', 'C --> R["Ready"]', 'R --> F["Safe refresh"]', 'F --> S']),
+    graph: graph(['S["검색"] --> D["장치 선택"]', 'D --> C["연결"]', 'C --> R["Ready"]', 'R --> F["연결 정리 후 새로고침"]', 'F --> S']),
     notes: [designNotes.bleFlow, designNotes.bleBoundary]
   },
 
@@ -216,7 +216,7 @@ const nodes = {
     issue: "연결과 실제 센서 입력은 서로 다른 문제지만 기존 화면에서는 구분하기 어려웠습니다.",
     final: "장치 목록과 상태 색상, 연결 제어, 채널별 입력 점등을 시각적으로 구성했습니다.",
     next: "공개 데모에서는 독립적인 화면 구성으로 연결 상태와 채널별 입력을 구분해 보여줍니다.",
-    graph: graph(['D["Device list"] --> S["State indicator"]', 'S --> T["Input test"]', 'T --> F["Channel feedback"]']),
+    graph: graph(['D["장치 목록"] --> S["상태 표시"]', 'S --> T["입력 테스트"]', 'T --> F["채널 입력 표시"]']),
     notes: [designNotes.bleFlow]
   },
 
@@ -227,7 +227,7 @@ const nodes = {
     issue: "통신 연결 상태만으로는 센서나 게임 입력 매핑 오류를 확인할 수 없습니다.",
     final: "연결 정상 상태와 입력 이벤트를 서로 다른 시각 피드백으로 표현했습니다.",
     next: "실제 입력 번호와 패킷 규칙은 의도적으로 공개하지 않습니다.",
-    graph: graph(['E["Input event"] --> M["Channel mapping"]', 'M --> H["Temporary highlight"]', 'H --> R["Ready state"]']),
+    graph: graph(['E["입력 이벤트"] --> M["채널 매핑"]', 'M --> H["채널 일시 점등"]', 'H --> R["Ready"]']),
     notes: [designNotes.bleBoundary]
   },
 
@@ -257,7 +257,7 @@ const nodes = {
     issue: "한 환경은 높은 프레임으로 동작해도 관절 추출 안정성이 요구 수준에 미치지 못했습니다.",
     final: "호환성, 움직임 연속성, 시각적 떨림과 좌표 안정성을 확인해 Web 방식을 선택했습니다.",
     next: "움직임을 따라오는 관절 오버레이의 흔들림과 연속성을 보며 실행 환경을 비교했습니다.",
-    graph: graph(['P["Python"] --> Q{"Qualitative checks"}', 'L["Linux"] --> Q', 'W["Web"] --> Q', 'Q --> D["Web selected"]']),
+    graph: graph(['P["Python"] --> Q{"카메라·출력 품질 확인"}', 'L["Linux"] --> Q', 'W["Web"] --> Q', 'Q --> D["Web 환경 선정"]']),
     notes: [designNotes.poseEvaluation]
   },
 
@@ -268,7 +268,7 @@ const nodes = {
     issue: "예제 출력과 게임이 기대하는 JSON·좌표 스케일 사이에 차이가 있었습니다.",
     final: "랜드마크를 필요한 JSON 구조로 변환하고 좌표 스케일을 조정했습니다.",
     next: "실제 내부 스키마와 변환 상수는 공개하지 않습니다.",
-    graph: graph(['L["Landmarks"] --> J["JSON adaptation"]', 'J --> S["Coordinate scaling"]', 'S --> O["Consumer-ready data"]']),
+    graph: graph(['L["랜드마크"] --> J["JSON 변환"]', 'J --> S["좌표 스케일 조정"]', 'S --> O["수신 측 입력 데이터"]']),
     notes: [designNotes.poseFlow]
   },
 
@@ -279,7 +279,7 @@ const nodes = {
     issue: "웹 추론과 Unity 런타임 사이에 설정 가능하고 패키징 가능한 중계 계층이 없었습니다.",
     final: "Node.js 기반 로컬 서버, 목적지 설정과 복수 소비 경로를 구성하고 Windows 실행 파일로 패키징했습니다.",
     next: "원본 실행 파일, 주소·포트와 난독화 도구 세부정보는 공개하지 않습니다.",
-    graph: graph(['W["Web tracker"] --> R["Local relay"]', 'R --> A["Rigging consumer"]', 'R --> B["Pose consumer"]']),
+    graph: graph(['W["Web 추적기"] --> R["로컬 중계"]', 'R --> A["리깅 수신부"]', 'R --> B["자세 판정 수신부"]']),
     notes: [designNotes.poseFlow]
   },
 
@@ -290,7 +290,7 @@ const nodes = {
     issue: "공개 구현마다 본 매핑과 회전 계산 방식이 달랐고 그대로 적용하면 캐릭터가 불안정했습니다.",
     final: "여러 공개 프로젝트를 분석해 JSON 파싱, 본 매핑, 좌표 변환, Quaternion과 보간 방식을 비교했습니다.",
     next: "상급자 수정 후 본인 버전의 최종 채택 여부가 불명확해 프로토타이핑으로만 기술합니다.",
-    graph: graph(['J["JSON"] --> M["Bone mapping"]', 'M --> C["Coordinate conversion"]', 'C --> Q["Quaternion rotation"]', 'Q --> S["Smoothing"]']),
+    graph: graph(['J["JSON"] --> M["뼈대 매핑"]', 'M --> C["좌표 변환"]', 'C --> Q["쿼터니언 회전"]', 'Q --> S["평활화"]']),
     notes: [designNotes.poseFlow]
   },
 
@@ -320,7 +320,7 @@ const nodes = {
     issue: "라이브러리는 전송 API를 제공하지만 게임별 응용 기능은 직접 구성해야 했습니다.",
     final: "요청 종류에 따라 응용 처리 흐름을 선택하고 결과를 Unity로 돌려주는 구조를 만들었습니다.",
     next: "실제 패킷 번호와 메시지 형식은 공개하지 않습니다.",
-    graph: graph(['R["Request"] --> D{"Dispatch"}', 'D --> U["User"]', 'D --> K["Ranking"]', 'D --> H["Record"]']),
+    graph: graph(['R["요청"] --> D{"요청 분기"}', 'D --> U["사용자"]', 'D --> K["순위"]', 'D --> H["기록"]']),
     notes: [designNotes.serverFlow]
   },
 
@@ -331,7 +331,7 @@ const nodes = {
     issue: "DB 작업을 수신 콜백에서 바로 처리하면 요청 처리 흐름이 결합됩니다.",
     final: "수신 요청을 큐에 넣고 워커가 처리하도록 역할을 분리했습니다.",
     next: "원본 동시성 구현은 공개하지 않고 구조적 책임만 설명합니다.",
-    graph: graph(['N["Network callback"] --> Q["Thread-safe queue"]', 'Q --> W1["Worker"]', 'Q --> W2["Worker"]']),
+    graph: graph(['N["네트워크 콜백"] --> Q["스레드 안전 큐"]', 'Q --> W1["작업 스레드"]', 'Q --> W2["작업 스레드"]']),
     notes: [designNotes.serverFlow]
   },
 
@@ -342,7 +342,7 @@ const nodes = {
     issue: "게임 요청 처리와 DB 연결 생명주기가 직접 결합될 수 있었습니다.",
     final: "연결 풀에서 연결을 대여하고 반환하는 흐름으로 응용 처리와 연결 관리를 분리했습니다.",
     next: "원본 쿼리와 스키마는 비공개이며 공개 예제는 매개변수화된 쿼리로 새로 작성해야 합니다.",
-    graph: graph(['W["Worker"] --> B["Borrow connection"]', 'B --> X["Execute safely"]', 'X --> R["Return connection"]']),
+    graph: graph(['W["작업 스레드"] --> B["연결 대여"]', 'B --> X["요청 실행"]', 'X --> R["연결 반환"]']),
     notes: [designNotes.serverFlow]
   }
 };
@@ -381,7 +381,8 @@ const treeGroups = [
 
 const cases = {
   "bpm-chart": {
-    number: "01",
+    number: "02",
+    step: "리듬 · 채보",
     nodeId: "rhythm",
     title: "BPM·Offset 기반 채보 제작 도구",
     card: "절대 시간 입력 기록을 팀이 함께 쓰는 박자 기준의 제작·실행 데이터로 전환",
@@ -393,10 +394,11 @@ const cases = {
     result: "팀원이 도구를 사용하며 스크롤 이동, BPM 단위 이동, 노트 동기화에서 찾은 문제를 수정했습니다. 제작과 인게임 실행이 같은 박자 기준을 사용하도록 맞췄고, 노트가 판정 지점의 박자에 맞게 들어오는 것을 플레이로 확인했습니다.",
     feedback: "동료는 노트를 박자 단위로 옮길 수 있어 작업이 수월하고 결과도 일정하게 나온다고 평가했습니다. 사용 중 발견한 문제를 수정하며 작업 흐름을 다듬었으며, 제작 시간과 오차율은 별도로 측정하지 않았습니다.",
     demo: "demos/index.html#rhythm-demo",
-    cta: "CodeMap · BPM·Offset·Beat 채보 구조와 공개 설계 보기"
+    cta: "코드맵 · BPM·Offset·Beat 채보 구조와 공개 설계 보기"
   },
   "ble-diagnostics": {
-    number: "02",
+    number: "01",
+    step: "공통 · 장치 연결",
     nodeId: "ble",
     title: "BLE 연결·입력 진단 흐름",
     card: "플레이 화면을 거치지 않고 연결·구독·채널 입력의 문제 위치를 한 화면에서 구분",
@@ -406,12 +408,13 @@ const cases = {
     structure: ["장치 검색", "장치 선택", "연결·구독 상태", "Ready", "6개 입력 채널 시각화"],
     implementation: "BLE 연결 상태와 입력 이벤트를 별도 표시 경로로 두고, 재검색·재연결과 2열×3단 채널 점등을 진단 화면에서 처리했습니다. 공개 페이지에는 동일한 흐름을 재현한 가상 장치 데모를 사용했습니다.",
     result: "연결 상태와 입력 채널을 분리해 보면서, 실기기 문제가 연결 단계인지 센서 입력 단계인지 플레이 진입 전에 좁힐 수 있게 했습니다.",
-    feedback: "아래 데모는 진단 화면의 동작을 재구성한 가상 장치 화면입니다. 실제 BLE 연결 테스트와 구분해서 볼 수 있도록 검색·연결·채널 입력 흐름을 담았습니다.",
+    feedback: "위 데모는 진단 화면의 동작을 재구성한 가상 장치 화면입니다. 실제 BLE 연결 테스트와 구분해서 볼 수 있도록 검색·연결·채널 입력 흐름을 담았습니다.",
     demo: "demos/index.html#ble-demo",
-    cta: "CodeMap · BLE 연결 상태와 6채널 진단 흐름 보기"
+    cta: "코드맵 · BLE 연결 상태와 6채널 진단 흐름 보기"
   },
   "mediapipe-bridge": {
-    number: "03",
+    number: "04",
+    step: "격투 · 포즈 인식",
     nodeId: "pose",
     title: "MediaPipe 실행 환경 선택과 이중 데이터 전달",
     card: "카메라 Landmark를 Unity 리깅과 자세 판정 경로에 각각 전달하기 위한 실행 환경·브리지 검증",
@@ -422,12 +425,12 @@ const cases = {
     implementation: "Web에서 얻은 Landmark를 Unity 소비 좌표로 가공한 뒤 UDP 포트 두 개로 전달했습니다. 하나는 Unity 리깅 검증용, 다른 하나는 팀원이 만든 Python 자세 판정 모듈의 입력용입니다.",
     result: "두 수신처가 필요한 데이터를 각각 받을 수 있는 브리지 경로를 구성했습니다. 발차기 자세 판정과 실제 타격 신호가 모두 들어와야 공격이 성립하도록 게임 판정에 연결했습니다.",
     feedback: "관절 추론에는 MediaPipe를 활용했고, 자세 분류 모델 학습은 팀원이 담당했습니다. 저는 실행 환경 비교와 데이터 전달을 맡았으며, Unity 리깅 경로는 검증용 프로토타입으로 구성했습니다.",
-    cta: "CodeMap · MediaPipe Landmark 이중 전달 구조 보기"
+    cta: "코드맵 · MediaPipe Landmark 이중 전달 구조 보기"
   }
 };
 
 cases["photon-rhythm"] = {
-  number:"04", nodeId:"photon", title:"Photon 기반 1대1 리듬 게임",
+  number:"03", step:"리듬 · 1대1 대전", nodeId:"photon", title:"Photon 기반 1대1 리듬 게임",
   card:"리듬 플레이에 경쟁 요소를 더한 예제 기반 매칭·점수·결과 연동",
   situation:"혼자 기록을 쌓는 리듬 게임에 다른 사용자와 점수를 겨루는 재미를 더하고자 했습니다.",
   alternatives:"기존 리듬 플레이에 1대1 경쟁을 더하기 위해 Photon 예제의 매칭 흐름을 활용하고, 게임 진행과 점수 표시를 연결하는 방향으로 잡았습니다.",
@@ -437,12 +440,13 @@ cases["photon-rhythm"] = {
   implementation:"플레이 중 상대 점수 표시와 종료 후 판정 기록·최종 점수 화면을 연결했습니다. 이 흐름은 기존 C++ 로그인·기록 서버 연동과 별개의 작업입니다.",
   result:"두 클라이언트의 플레이 화면에서 내 점수와 상대 점수가 서로 대응했고, 결과 화면에서도 두 플레이어의 최종 점수가 서로 대응하는 모습을 확인했습니다.",
   feedback:"예제를 게임에 맞게 연결해 매칭부터 점수 비교와 결과 확인까지 구성한 사례입니다. 아래 화면은 두 클라이언트의 점수 표시를 보여주며, 정밀한 시간 동기화나 네트워크 지연을 측정한 자료는 아닙니다.",
-  images:[
-    {src:"assets/evidence/photon-rhythm-play.png",alt:"두 클라이언트의 리듬 게임 플레이와 상호 점수 표시",title:"플레이 중 상대 점수 표시",caption:"왼쪽 내 점수 1,292점 ↔ 오른쪽 상대 점수 1,292점. 반대쪽 216점도 서로 대응합니다."},
-    {src:"assets/evidence/photon-rhythm-result.png",alt:"두 클라이언트의 판정 기록과 최종 점수 비교",title:"종료 후 결과 확인",caption:"최종 점수 2,133점과 5,169점이 각 화면의 내 점수·상대 점수에 대응합니다."}
-  ],
-  cta:"CodeMap · Photon 1대1 매칭과 점수 표시 흐름 보기"
+  cta:"코드맵 · Photon 1대1 매칭과 점수 표시 흐름 보기"
 };
+
+nodes.photon.evidence = [
+  {src:"assets/evidence/photon-rhythm-play.png",alt:"두 클라이언트의 리듬 게임 플레이와 상호 점수 표시",title:"플레이 중 상대 점수 표시",caption:"왼쪽 내 점수 1,292점 ↔ 오른쪽 상대 점수 1,292점. 반대쪽 216점도 서로 대응합니다."},
+  {src:"assets/evidence/photon-rhythm-result.png",alt:"두 클라이언트의 판정 기록과 최종 점수 비교",title:"종료 후 결과 확인",caption:"최종 점수 2,133점과 5,169점이 각 화면의 내 점수·상대 점수에 대응합니다."}
+];
 
 const expandedTreeGroups = new Set(treeGroups.map((group) => group.id));
 const navStack = [];
@@ -471,8 +475,8 @@ const els = {
   graph: document.getElementById("graph"),
   graphWrap: document.getElementById("graph-wrap"),
   scripts: document.getElementById("script-list"),
-  scriptSection: document.getElementById("script-section"),
   evidenceSection: document.getElementById("evidence-section"),
+  evidenceTitle: document.getElementById("evidence-title"),
   evidence: document.getElementById("evidence"),
   codePath: document.getElementById("code-path"),
   codeActions: document.getElementById("code-actions"),
@@ -523,12 +527,13 @@ function updateAppNavigation(view) {
 
 function renderCaseCards() {
   els.caseCards.innerHTML = "";
-  Object.entries(cases).forEach(([id, item]) => {
+  const orderedCases = Object.entries(cases).sort(([, left], [, right]) => Number(left.number) - Number(right.number));
+  orderedCases.forEach(([id, item]) => {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "case-card";
     card.innerHTML = `
-      <span class="case-number">${item.number}</span>
+      <span class="case-number">CASE ${item.number} · 플레이 흐름 ${escapeHtml(item.step)}</span>
       <h3>${escapeHtml(item.title)}</h3>
       <p>${escapeHtml(item.card)}</p>
       <span class="case-card-link">사례 읽기 <span aria-hidden="true">→</span></span>`;
@@ -546,19 +551,32 @@ function renderCaseDetail(item) {
 
   const structure = item.structure.map((step, index) => `
     <li><span>${String(index + 1).padStart(2, "0")}</span>${escapeHtml(step)}</li>`).join("");
-  const links = [
-    `<button class="case-cta" type="button" data-case-node="${escapeHtml(item.nodeId)}">${escapeHtml(item.cta)} <span aria-hidden="true">↓</span></button>`,
-    item.demo ? `<a class="case-cta secondary" href="${item.demo}" target="_blank" rel="noreferrer">공개 데모 열기 <span aria-hidden="true">↗</span></a>` : ""
-  ].join("");
+  const heroImage = nodes[item.nodeId].evidence?.[0];
+  let heroVisual = "";
+  if (heroImage) {
+    heroVisual = `<button type="button" class="case-hero-media" data-hero-image aria-label="${escapeHtml(heroImage.title)} 확대">
+      <img src="${escapeHtml(heroImage.src)}" alt="${escapeHtml(heroImage.alt)}">
+      <span><strong>${escapeHtml(heroImage.title)} <span aria-hidden="true">↗</span></strong>${escapeHtml(heroImage.caption)}</span>
+    </button>`;
+  } else if (item.demo) {
+    heroVisual = `<a class="case-hero-demo" href="${escapeHtml(item.demo)}">데모 랩에서 직접 해보기 <span aria-hidden="true">→</span></a>`;
+  }
 
   els.caseDetail.hidden = false;
   els.caseDetail.innerHTML = `
     <div class="case-detail-head">
       <button class="case-back" type="button" data-app-view="cases">← 사례 목록</button>
-      <p class="eyebrow">CASE ${item.number}</p>
+      <p class="case-number">CASE ${item.number} · 플레이 흐름 ${escapeHtml(item.step)}</p>
       <h2>${escapeHtml(item.title)}</h2>
-      <p>${escapeHtml(item.card)}</p>
     </div>
+    <section class="case-hero${heroVisual ? "" : " is-text-only"}">
+      <div class="case-hero-text">
+        <p class="case-hero-summary">${escapeHtml(item.card)}</p>
+        <h3>확인한 결과</h3>
+        <p>${escapeHtml(item.result)}</p>
+      </div>
+      ${heroVisual}
+    </section>
     <div class="case-story-grid">
       <article><h3>상황</h3><p>${escapeHtml(item.situation)}</p></article>
       <article><h3>${escapeHtml(item.alternativesLabel || "검토한 방식")}</h3><p>${escapeHtml(item.alternatives)}</p></article>
@@ -566,30 +584,19 @@ function renderCaseDetail(item) {
     </div>
     <section class="case-structure"><h3>구조·구현 흐름</h3><ol>${structure}</ol></section>
     <section class="case-implementation"><h3>구현과 근거</h3><p>${escapeHtml(item.implementation)}</p></section>
-    <section class="case-feedback case-result-panel"><h3>확인한 결과</h3><p>${escapeHtml(item.result)}</p></section>
-    ${item.images ? `<section class="case-evidence"><h3>실행 화면</h3><p>화면을 누르면 확대할 수 있습니다. 상단 창 제목줄만 제외한 원본 화면입니다.</p><div class="case-evidence-grid">${item.images.map((media, index) => `<figure><button type="button" data-case-image="${index}" aria-label="${escapeHtml(media.title)} 확대"><img src="${escapeHtml(media.src)}" alt="${escapeHtml(media.alt)}" loading="lazy"><span>확대해서 보기 ↗</span></button><figcaption><strong>${escapeHtml(media.title)}</strong><p>${escapeHtml(media.caption)}</p></figcaption></figure>`).join("")}</div></section>` : ""}
     <section class="case-feedback"><h3>확인 범위와 돌아본 점</h3><p>${escapeHtml(item.feedback)}</p></section>
-    <div class="case-actions">${links}</div>`;
+    <div class="case-actions"><button class="case-cta" type="button" data-case-diagram>${escapeHtml(item.cta)} <span aria-hidden="true">↓</span></button></div>`;
 
   els.caseDetail.querySelector("[data-app-view='cases']").addEventListener("click", () => setAppView("cases"));
-  els.caseDetail.querySelectorAll("[data-case-image]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const media = item.images[Number(button.dataset.caseImage)];
-      els.modalImage.src = media.src;
-      els.modalImage.alt = media.alt;
-      els.modalCaption.textContent = media.caption;
-      els.modal.showModal();
-    });
-  });
-  els.caseDetail.querySelector("[data-case-node]").addEventListener("click", (event) => {
-    const nodeId = event.currentTarget.dataset.caseNode;
-    setAppView("systems", { updateUrl: false, resetNode: false });
-    navigate(nodeId, false);
-    document.getElementById("graph-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (heroImage) {
+    els.caseDetail.querySelector("[data-hero-image]").addEventListener("click", () => openImage(heroImage));
+  }
+  els.caseDetail.querySelector("[data-case-diagram]").addEventListener("click", () => {
+    els.graphWrap.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 }
 
-function setAppView(view, { updateUrl = true, resetNode = true } = {}) {
+function setAppView(view, { updateUrl = true } = {}) {
   const showCases = view === "cases";
   els.caseHub.hidden = !showCases;
   els.layout.hidden = showCases;
@@ -607,7 +614,11 @@ function setAppView(view, { updateUrl = true, resetNode = true } = {}) {
   els.layout.classList.remove("case-mode");
   renderCaseDetail(null);
   if (updateUrl) setHash(view === "code" ? "code" : "systems");
-  if (view === "systems" && resetNode) navigate("overview", false, { preserveCase: true });
+  if (view === "systems") navigate("overview", false);
+  else {
+    renderEvidence(nodes[currentNodeId]);
+    renderNotes(nodes[currentNodeId]);
+  }
 }
 
 function selectCase(id, { updateUrl = true } = {}) {
@@ -699,6 +710,8 @@ async function navigate(id, pushHistory = true, { preserveCase = false } = {}) {
     currentCaseId = null;
     els.layout.classList.remove("case-mode");
     renderCaseDetail(null);
+    updateAppNavigation("systems");
+    setHash("systems");
   }
   if (pushHistory && currentNodeId !== id) navStack.push(currentNodeId);
   currentNodeId = id;
@@ -711,10 +724,11 @@ async function navigate(id, pushHistory = true, { preserveCase = false } = {}) {
   els.final.textContent = node.final;
   els.next.textContent = node.next;
 
-  await renderGraph(node);
+  renderEvidence(node);
   renderNotes(node);
   renderTree();
   updateBackButton();
+  await renderGraph(node);
 }
 
 async function renderGraph(node) {
@@ -738,7 +752,7 @@ function renderGraphFallback(node) {
   const related = [...new Set(links)].filter((id) => nodes[id]);
   els.graph.className = "graph-fallback";
   els.graph.innerHTML = `
-    <p class="graph-fallback-label">Structure summary</p>
+    <p class="graph-fallback-label">시스템 구조 요약</p>
     <h3>${escapeHtml(node.title)}</h3>
     <p>${escapeHtml(node.summary)}</p>
     <div class="graph-fallback-links"></div>`;
@@ -785,7 +799,7 @@ function renderNotes(node) {
   els.scripts.innerHTML = "";
   currentNotes = node.notes || [];
 
-  if (node.doc) {
+  if (node.doc && !currentCaseId) {
     const linkedCase = {rhythm:"bpm-chart",ble:"ble-diagnostics",pose:"mediapipe-bridge"}[currentNodeId];
     const docLink = document.createElement("a");
     docLink.className = "script-card";
@@ -799,7 +813,7 @@ function renderNotes(node) {
     els.scripts.appendChild(docLink);
   }
 
-  if (node.demo) {
+  if (node.demo && !currentCaseId) {
     const demoLink = document.createElement("a");
     demoLink.className = "script-card";
     demoLink.href = node.demo;
@@ -812,7 +826,10 @@ function renderNotes(node) {
     button.type = "button";
     button.className = "script-card";
     button.innerHTML = `<strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.language)} · 공개용 요약</span>`;
-    button.addEventListener("click", () => showNote(index));
+    button.addEventListener("click", () => {
+      showNote(index);
+      if (currentCaseId) els.codePanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     els.scripts.appendChild(button);
   });
 
@@ -841,6 +858,32 @@ function showNote(index) {
   els.codeActions.appendChild(copy);
 
   els.codePreview.innerHTML = `<code>${escapeHtml(item.source)}</code>`;
+}
+
+function renderEvidence(node) {
+  const images = node.evidence || [];
+  const visibleImages = currentCaseId ? images.slice(1) : images;
+  els.evidenceTitle.textContent = currentCaseId ? "추가 실행 화면" : "실행 화면";
+  els.evidenceSection.hidden = visibleImages.length === 0;
+  els.evidence.innerHTML = "";
+
+  visibleImages.forEach((image) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "evidence-item";
+    button.setAttribute("aria-label", `${image.title} 확대`);
+    button.innerHTML = `<img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt)}" loading="lazy">
+      <span><strong>${escapeHtml(image.title)} <span aria-hidden="true">↗</span></strong>${escapeHtml(image.caption)}</span>`;
+    button.addEventListener("click", () => openImage(image));
+    els.evidence.appendChild(button);
+  });
+}
+
+function openImage(image) {
+  els.modalImage.src = image.src;
+  els.modalImage.alt = image.alt;
+  els.modalCaption.textContent = image.caption;
+  els.modal.showModal();
 }
 
 function escapeHtml(value) {
@@ -921,7 +964,7 @@ els.codeResizer.addEventListener("keydown", (event) => {
 
 els.theme.addEventListener("click", () => {
   const dark = document.body.classList.toggle("dark-theme");
-  els.theme.textContent = dark ? "White" : "Black";
+  els.theme.textContent = dark ? "밝은 테마" : "어두운 테마";
   localStorage.setItem("portfolio-theme", dark ? "dark" : "light");
 });
 
@@ -937,7 +980,7 @@ els.modal.addEventListener("click", (event) => {
 
 if (localStorage.getItem("portfolio-theme") === "dark") {
   document.body.classList.add("dark-theme");
-  els.theme.textContent = "White";
+  els.theme.textContent = "밝은 테마";
 }
 
 setCodePanelWidth(Number(localStorage.getItem("portfolio-code-panel-width")) || 460);
