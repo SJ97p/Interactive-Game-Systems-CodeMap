@@ -22,15 +22,23 @@
   </tr>
 </table>
 
-<details>
-<summary>주요 사례 바로가기</summary>
+## 플레이 흐름과 사례
 
-- [BPM·Offset 기반 채보 제작 도구](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=bpm-chart)
-- [BLE 연결·입력 진단 흐름](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=ble-diagnostics)
-- [MediaPipe 실행 환경과 이중 데이터 전달](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=mediapipe-bridge)
-- [Photon 기반 1대1 리듬 게임](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=photon-rhythm)
+타격 장치 연결은 두 게임이 함께 쓰고, 그 뒤로 리듬 게임과 격투 게임 두 갈래로 나뉩니다.
 
-</details>
+```mermaid
+flowchart LR
+  A["① 장치 연결 (공통)<br/>BLE 연결과 타격 입력 확인"] --> B["② 리듬 채보<br/>곡의 박자에 맞춰 노트를 배치"]
+  B --> C["③ 1대1 리듬 대전<br/>두 플레이어의 점수 비교"]
+  A --> D["④ 포즈 인식 (격투)<br/>카메라 관절 좌표를 자세 판정에 전달"]
+```
+
+| 흐름 | 갈래 | 플레이에서 일어나는 일 | 사례 (코드맵) |
+|---|---|---|---|
+| ① 장치 연결 | 공통 | 타격 장치를 검색해 연결하고 플레이에 들어가기 전에 여섯 입력 채널을 확인합니다. | [BLE 연결·입력 진단 흐름](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=ble-diagnostics) |
+| ② 리듬 채보 | 리듬 | 제작 도구에서 기록하고 편집한 채보를 읽어 곡의 박자에 맞춰 노트를 등장시킵니다. | [BPM·Offset 기반 채보 제작 도구](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=bpm-chart) |
+| ③ 1대1 리듬 대전 | 리듬 | 매칭한 두 플레이어가 리듬 게임을 진행하며 플레이 중 점수와 종료 후 결과를 비교합니다. | [Photon 기반 1대1 리듬 게임](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=photon-rhythm) |
+| ④ 포즈 인식 | 격투 | 카메라에서 얻은 관절 좌표를 자세 판정 모듈에 전달합니다. 발차기 자세와 타격 신호가 함께 들어오면 공격이 성립합니다. | [MediaPipe 실행 환경 선택과 이중 데이터 전달](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=mediapipe-bridge) |
 
 <details>
 <summary>공개 범위</summary>
