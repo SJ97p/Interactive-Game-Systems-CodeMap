@@ -27,7 +27,7 @@
 
 ## 시스템 구조에서 내가 맡은 부분
 
-칸 색은 구현 담당입니다(빨간 칸 직접 구현, 분홍 칸 직접 구현 후 다른 사람이 수정, 흰 칸 팀원·기존 코드, 점선 칸 외부 기술). 직접 맡은 파트는 아래 [맡은 파트](#맡은-파트) 표에서 코드맵의 파트 화면으로 이어지고, 축을 눌러 하위 구조와 설계 노트까지 보는 지도는 [코드맵 부록](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#systems)에 있습니다.
+칸 색은 구현 담당입니다(빨간 칸 직접 구현, 분홍 칸 직접 구현 후 다른 사람이 수정, 흰 칸 팀원·기존 코드, 점선 칸 외부 기술). 직접 맡은 파트는 아래 [맡은 파트](#맡은-파트)에서 코드맵의 파트 화면으로 이어지고, 축을 눌러 하위 구조와 설계 노트까지 보는 지도는 [코드맵 부록](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#systems)에 있습니다.
 
 ```mermaid
 flowchart TB
@@ -85,14 +85,35 @@ flowchart TB
 
 ## 맡은 파트
 
-직접 기획한 파트는 기획 → 구현 → 문제와 판단 → 결과 순서로, 받은 요구를 구현한 파트는 받은 요구 → 구현 → 문제와 판단 → 결과 순서로 코드맵의 파트 화면에서 읽을 수 있습니다. 게임 서버 연동은 코드맵 부록에 있습니다. 파트 이름을 누르면 코드맵의 파트 화면이 열립니다.
+파트 이름을 누르면 코드맵의 파트 화면이 열립니다. 게임 서버 연동은 코드맵 부록에 있습니다.
 
-| 파트 | 기획·요구 | 맡은 범위 |
-|---|---|---|
-| [장치 연결·진단 화면](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=ble-diagnostics) | 직접 기획 — 센서 신호가 들어오는지, 어느 힘과 범위로 쳐야 들어오는지, 어디서 연결이 끊기는지를 화면과 로그로 확인하고 해제·재연결·검색을 편하게 하려고 제안했습니다. | 장치 목록·연결·구독 상태 관리, 위치별 입력 표시, 게임별 입력 범위 연결 |
-| [BPM 채보 제작 도구](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=bpm-chart) | 직접 기획 — 박자가 어긋나 생기는 플레이 불쾌함을 줄이려면 박자 자체의 정확도를 높여야 한다고 보고 BPM 단위 제작 도구를 건의했습니다. | 채보 데이터 구조·제작 흐름, EditorWindow 편집기, JSON 입출력, BPM 기반 인게임 노트 타이밍 |
-| [1대1 리듬 대전](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=photon-rhythm) | 받은 요구 — 리듬 게임 멀티플레이의 기본인 1대1 점수 대결 | Photon 1대1 매칭, 플레이 중 상대 점수 표시, 종료 후 결과 비교 |
-| [포즈 데이터 도구](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=mediapipe-bridge) | 받은 요구 — 카메라 관절 좌표를 Unity 리깅과 자세 분류 쪽에 보내기 | MediaPipe 실행 환경 선정, 웹 설정 화면, 좌표 가공·스케일 조정, Node.js 중계와 두 수신처 전달, 실행 파일 패키징 |
+### 직접 기획한 파트
+
+기획 → 구현 → 문제와 판단 → 결과 순서로 읽습니다.
+
+#### [장치 연결·진단 화면](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=ble-diagnostics)
+
+- **기획 이유** — 센서 신호가 들어오는지, 어느 힘과 범위로 쳐야 들어오는지, 어디서 연결이 끊기는지를 화면과 로그로 확인하고 해제·재연결·검색을 편하게 하려고 제안했습니다.
+- **맡은 범위** — 장치 목록·연결·구독 상태 관리, 위치별 입력 표시, 게임별 입력 범위 연결
+
+#### [BPM 채보 제작 도구](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=bpm-chart)
+
+- **기획 이유** — 박자가 어긋나 생기는 플레이 불쾌함을 줄이려면 박자 자체의 정확도를 높여야 한다고 보고 BPM 단위 제작 도구를 건의했습니다.
+- **맡은 범위** — 채보 데이터 구조·제작 흐름, EditorWindow 편집기, JSON 입출력, BPM 기반 인게임 노트 타이밍
+
+### 받은 요구를 구현한 파트
+
+받은 요구 → 구현 → 문제와 판단 → 결과 순서로 읽습니다.
+
+#### [1대1 리듬 대전](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=photon-rhythm)
+
+- **받은 요구** — 리듬 게임 멀티플레이의 기본인 1대1 점수 대결
+- **맡은 범위** — Photon 1대1 매칭, 플레이 중 상대 점수 표시, 종료 후 결과 비교
+
+#### [포즈 데이터 도구](https://sj97p.github.io/Interactive-Game-Systems-CodeMap/#case=mediapipe-bridge)
+
+- **받은 요구** — 카메라 관절 좌표를 Unity 리깅과 자세 분류 쪽에 보내기
+- **맡은 범위** — MediaPipe 실행 환경 선정, 웹 설정 화면, 좌표 가공·스케일 조정, Node.js 중계와 두 수신처 전달, 실행 파일 패키징
 
 <details>
 <summary>공개 범위</summary>
