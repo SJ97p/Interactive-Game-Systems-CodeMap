@@ -3,90 +3,98 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Unity 제작 도구, BLE 장치 진단, MediaPipe 연동과 게임 서버 통합 사례를 정리한 문제 해결 포트폴리오" />
-  <title>Interactive Game Systems Code Map</title>
-  <link rel="stylesheet" href="style.css?v=20261202-case-flow" />
+  <title>Interactive Game Systems — 기획·요구에서 구현까지</title>
+  <link rel="stylesheet" href="style.css?v=20261205-parts1" />
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.6/dist/mermaid.min.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div>
-      <h1>Interactive Game Systems Code Map</h1>
-      <p class="project-context">하나의 실물 타격 장치를 카메라 포즈 인식 기반 격투와 리듬 플레이에 연결한 체감형 게임 시스템 (실무 프로젝트, 공개용 재구성) · <a href="https://github.com/SJ97p/Interactive-Game-Systems-CodeMap#readme" target="_blank" rel="noreferrer">게임 소개는 README에서 보기 →</a></p>
+      <p class="eyebrow">실무 프로젝트 · Unity 클라이언트 · 채보 도구·장치 연결 화면 기획</p>
+      <h1>Interactive Game Systems</h1>
+      <p class="project-context">실물 타격 장치 하나를 카메라 포즈 인식 격투와 리듬 게임에 연결한 체감형 게임 (공개용 재구성) · <a href="https://github.com/SJ97p/Interactive-Game-Systems-CodeMap#readme" target="_blank" rel="noreferrer">게임 소개는 README에서 보기 →</a></p>
     </div>
-    <nav class="toplinks" aria-label="코드맵 탐색과 외부 링크">
-      <button class="app-nav-button is-active" type="button" data-app-view="cases">사례로 보기</button>
-      <button class="app-nav-button" type="button" data-app-view="systems">전체 시스템</button>
-      <button class="app-nav-button" type="button" data-app-view="code">전체 코드</button>
-      <a href="demos/index.html">데모 랩</a>
+    <nav class="toplinks" aria-label="CodeMap navigation and external links">
+      <button class="app-nav is-active" type="button" data-app-view="cases">내가 맡은 파트</button>
+      <a href="demos/index.html">공개 데모</a>
       <a href="https://github.com/SJ97p/Interactive-Game-Systems-CodeMap" target="_blank" rel="noreferrer">GitHub</a>
-      <button id="theme-toggle" type="button" title="테마 전환">어두운 테마</button>
+      <button id="theme-toggle" type="button" title="Toggle theme">Black</button>
     </nav>
   </header>
 
-  <section id="case-hub" class="case-hub" aria-label="사례별 탐색">
+  <section id="case-hub" class="case-hub" aria-labelledby="case-hub-title">
     <div class="case-hub-intro">
-      <h2>주요 사례</h2>
+      <p class="eyebrow">두 게임의 흐름 중 내가 구현한 파트</p>
+      <h2 id="case-hub-title">게임 흐름 순서로 본 내가 맡은 파트</h2>
+      <p>타격 장치를 연결해 센서를 확인한 뒤, 리듬 게임에서는 박자에 맞춰 치고 1대1로 점수를 겨루며, 격투 게임에서는 카메라가 잡은 자세와 실제 타격이 함께 맞아야 공격이 됩니다. 채보 도구와 장치 연결 화면은 직접 기획했고, 나머지 두 파트는 받은 요구를 구현했습니다. 파트마다 기획 또는 받은 요구, 구현, 만들며 생긴 문제를 어떻게 판단해 풀었는지, 그 결과를 순서대로 읽고, 구조와 공개 설계 노트는 그 아래에서 확인할 수 있습니다.</p>
     </div>
-    <div id="case-cards" class="case-cards"></div>
+    <div id="case-card-list" class="case-card-list"></div>
+    <div class="case-hub-links">
+      <span class="case-hub-appendix">부록</span>
+      <button type="button" class="text-link-button" data-app-view="systems">전체 시스템 지도 →</button>
+      <button type="button" class="text-link-button" data-app-view="code">전체 설계 노트 →</button>
+    </div>
   </section>
 
-  <main id="layout" class="layout" hidden>
+  <main id="layout" class="layout">
     <aside class="sidebar">
       <div class="panel-head">
-        <h2>프로젝트 탐색기</h2>
+        <h2>Explorer</h2>
         <label class="explorer-search" for="explorer-search">
-          <span class="sr-only">모듈 검색</span>
-          <input id="explorer-search" type="search" placeholder="모듈 검색..." autocomplete="off" />
+          <span class="sr-only">파트·노드 검색</span>
+          <input id="explorer-search" type="search" placeholder="파트·노드 검색..." autocomplete="off" />
         </label>
       </div>
       <div id="tree" class="tree"></div>
     </aside>
 
     <section class="main-panel">
+      <nav id="appendix-bar" class="appendix-bar" aria-label="부록 위치" hidden></nav>
+      <section id="system-map" class="system-map" aria-label="전체 시스템 지도" hidden></section>
       <section id="case-detail" class="case-detail" hidden></section>
       <div class="panel-head graph-head">
         <div>
-          <h2 id="node-title">전체 개요</h2>
+          <h2 id="node-title">Overview</h2>
           <p id="node-summary"></p>
         </div>
         <div class="graph-tools">
-          <button id="nav-back" class="back-button" type="button" title="이전 화면" disabled>이전</button>
-          <div class="zoom-controls" aria-label="그래프 확대 및 축소">
-            <button id="zoom-out" type="button" title="축소">-</button>
-            <button id="zoom-reset" type="button" title="기본 배율로">100%</button>
-            <button id="zoom-in" type="button" title="확대">+</button>
+          <button id="nav-back" class="back-button" type="button" title="Go back" disabled>Back</button>
+          <div class="zoom-controls" aria-label="Graph zoom controls">
+            <button id="zoom-out" type="button" title="Zoom out">-</button>
+            <button id="zoom-reset" type="button" title="Reset zoom">100%</button>
+            <button id="zoom-in" type="button" title="Zoom in">+</button>
           </div>
         </div>
       </div>
-
       <div id="graph-wrap" class="graph-wrap">
         <div id="graph" class="mermaid"></div>
       </div>
 
+
+
       <section id="detail-grid" class="detail-grid">
         <article class="detail-card">
-          <h3>필요성</h3>
+          <h3>설계 의도</h3>
           <p id="intent"></p>
         </article>
         <article class="detail-card">
-          <h3>기존 문제</h3>
+          <h3>고려한 문제와 선택</h3>
           <p id="issue"></p>
         </article>
         <article class="detail-card">
-          <h3>해결 과정</h3>
+          <h3>최종 구조</h3>
           <p id="final"></p>
         </article>
         <article class="detail-card">
-          <h3>결과와 확인 범위</h3>
+          <h3>남은 한계·다음 개선</h3>
           <p id="next"></p>
         </article>
       </section>
 
-      <section id="evidence-section" class="evidence-section" hidden>
+      <section id="evidence-section" class="evidence-section">
         <div class="section-head">
-          <h2 id="evidence-title">실행 화면</h2>
-          <p>상단 창 제목줄만 제외한 원본 화면입니다.</p>
+          <h2>실행 화면</h2>
+          <p>화면을 누르면 영상이 재생됩니다.</p>
         </div>
         <div id="evidence" class="evidence-grid"></div>
       </section>
@@ -94,32 +102,33 @@
       <section id="script-section" class="script-section">
         <div class="section-head">
           <h2>공개 설계 노트</h2>
-          <p>회사 원본 코드 대신 공개 가능한 설계 설명과 일반화된 의사 코드를 제공합니다.</p>
+          <p>회사 원본 소스 대신 공개용으로 다시 쓴 설계 노트와 데모입니다. 노트를 누르면 오른쪽에 표시됩니다.</p>
         </div>
         <div id="script-list" class="script-list"></div>
       </section>
     </section>
 
-    <div id="code-resizer" class="code-resizer" role="separator" aria-label="코드 미리보기 너비 조절" aria-orientation="vertical" tabindex="0" title="드래그하거나 더블 클릭해 너비 조절"></div>
+    <div id="code-resizer" class="code-resizer" role="separator" aria-label="설계 노트 너비 조절" aria-orientation="vertical" tabindex="0" title="드래그하여 너비 조절 · 더블 클릭하여 초기화"></div>
 
     <aside id="code-panel" class="code-panel">
       <div class="panel-head">
         <div>
-          <h2>설계 미리보기</h2>
+          <h2>설계 노트</h2>
           <p id="code-path"></p>
         </div>
       </div>
       <div id="code-actions" class="code-actions"></div>
-      <pre id="code-preview" class="code-preview"><code>왼쪽 프로젝트 탐색기 또는 그래프에서 시스템을 선택하세요.</code></pre>
+      <pre id="code-preview" class="code-preview"><code>왼쪽 Explorer 또는 그래프 노드에서 구조를 선택하세요.</code></pre>
     </aside>
   </main>
 
   <dialog id="media-modal" class="media-modal">
-    <button id="modal-close" class="modal-close" type="button">닫기</button>
+    <button id="modal-close" class="modal-close" type="button">Close</button>
     <img id="modal-image" alt="" />
+    <video id="modal-video" controls muted loop playsinline preload="none" hidden></video>
     <p id="modal-caption"></p>
   </dialog>
 
-  <script src="app.js?v=20261202-branch"></script>
+  <script src="app.js?v=20261205-parts1"></script>
 </body>
 </html>

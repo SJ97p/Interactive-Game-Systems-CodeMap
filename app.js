@@ -1,5 +1,19 @@
 const repoBase = "https://github.com/SJ97p/Interactive-Game-Systems-CodeMap/blob/main/";
+const projectName = "Interactive Game Systems";
 
+const evidence = {
+  photonPlay: { src: "assets/evidence/photon-rhythm-play.png", caption: "플레이 중 상대 점수 표시 — 왼쪽 내 점수 1,292점이 오른쪽 화면의 상대 점수로, 반대쪽 216점도 서로 대응합니다." },
+  photonResult: { src: "assets/evidence/photon-rhythm-result.png", caption: "종료 후 결과 — 최종 점수 2,133점과 5,169점이 각 화면의 내 점수·상대 점수에 대응합니다." },
+};
+
+// 사이트의 정지 이미지는 그대로 쓴다. GIF가 생기면 media/의 MP4·대표 프레임을 쓴다.
+function mediaOf(item) {
+  if (!item.src.endsWith(".gif")) return { poster: item.src, video: null };
+  const base = item.src.replace("assets/evidence/", "assets/evidence/media/").replace(/\.gif$/, "");
+  return { poster: `${base}.jpg`, video: `${base}.mp4` };
+}
+
+// 회사 원본 소스는 공개하지 않는다. 코드 칸에는 공개용으로 다시 쓴 설계 노트를 보여 준다.
 function note(name, language, source) {
   return { name, language, source };
 }
@@ -371,152 +385,488 @@ nodes.photon_result = { title:"종료 후 결과 표시",summary:"개별 판정 
 nodes.overview.graph += '\nR --> PVP["Photon 1대1 경쟁 플레이"]';
 nodes.overview.links["Photon 1대1 경쟁 플레이"]="photon";
 
-const treeGroups = [
-  { id:"photon", title:"Photon 1대1 리듬 게임", children:["photon_match","photon_score","photon_result"] },
-  { id: "rhythm", title: "BPM 리듬 채보", children: ["rhythm_model", "rhythm_editor", "rhythm_runtime"] },
-  { id: "ble", title: "BLE 장치 진단", children: ["ble_adapter", "ble_ui", "ble_input"] },
-  { id: "pose", title: "MediaPipe 연동", children: ["pose_evaluation", "pose_transform", "pose_relay", "pose_unity"] },
-  { id: "server", title: "C++ 게임 서버", children: ["server_dispatch", "server_workers", "server_db"] }
-];
+nodes.photon.evidence = [evidence.photonPlay, evidence.photonResult];
 
-const cases = {
-  "bpm-chart": {
-    number: "02",
-    step: "리듬 · 채보",
-    nodeId: "rhythm",
-    title: "BPM·Offset 기반 채보 제작 도구",
-    card: "절대 시간 입력 기록을 팀이 함께 쓰는 박자 기준의 제작·실행 데이터로 전환",
-    situation: "초기 채보는 음악을 재생하며 누른 네 레인의 시점을 float 절대 시간으로 저장했습니다. 초안을 빠르게 만들 수는 있었지만, 작업자마다 기록 기준이 달라지고 수정할 때마다 구간을 다시 들으며 시간값을 고쳐야 했습니다.",
-    alternatives: "입력 시점의 절대 시간을 개별 보정하는 방식과, BPM·Offset·Beat를 제작과 실행의 공통 기준으로 두는 방식을 비교했습니다.",
-    decision: "BPM·Offset·Beat를 채보 데이터의 기준으로 정하고, Unity EditorWindow에서 기록·편집한 JSON을 인게임 노트 스폰도 같은 박자 기준으로 읽도록 구성했습니다.",
-    structure: ["곡 메타데이터", "BPM·Offset·Beat Clock", "EditorWindow 기록·편집", "Chart JSON", "인게임 노트 스폰"],
-    implementation: "EditorWindow가 BPM·Offset·Beat와 레인 데이터를 JSON으로 저장하고, 런타임 스폰은 같은 Clock으로 Beat를 재생 시간에 맞춥니다. 제작 도구와 인게임이 별도의 시간 기준을 갖지 않도록 했습니다.",
-    result: "팀원이 도구를 사용하며 스크롤 이동, BPM 단위 이동, 노트 동기화에서 찾은 문제를 수정했습니다. 제작과 인게임 실행이 같은 박자 기준을 사용하도록 맞췄고, 노트가 판정 지점의 박자에 맞게 들어오는 것을 플레이로 확인했습니다.",
-    feedback: "동료는 노트를 박자 단위로 옮길 수 있어 작업이 수월하고 결과도 일정하게 나온다고 평가했습니다. 사용 중 발견한 문제를 수정하며 작업 흐름을 다듬었으며, 제작 시간과 오차율은 별도로 측정하지 않았습니다.",
-    demo: "demos/index.html#rhythm-demo",
-    cta: "코드맵 · BPM·Offset·Beat 채보 구조와 공개 설계 보기"
-  },
-  "ble-diagnostics": {
-    number: "01",
-    step: "공통 · 장치 연결",
-    nodeId: "ble",
-    title: "BLE 연결·입력 진단 흐름",
-    card: "플레이 화면을 거치지 않고 연결·구독·채널 입력의 문제 위치를 한 화면에서 구분",
-    situation: "입력이 들어오는지 확인하려면 실제 플레이 화면으로 넘어가 장치를 타격해야 했습니다. 연결이 끊긴 것인지, 구독이 안 된 것인지, 연결은 됐지만 특정 위치의 입력만 없는 것인지 바로 구분하기 어려웠습니다.",
-    alternatives: "기존처럼 플레이 장면에서만 확인하는 방법과, 연결 상태와 2열×3단 입력을 분리해 보여주는 진단 화면을 비교했습니다.",
-    decision: "기존 연결 모듈을 빌드 흐름에 맞게 수정하고, 검색·선택·연결·구독·해제·재연결 상태와 여섯 입력 채널을 하나의 진단 UI에서 다루도록 구성했습니다.",
-    structure: ["장치 검색", "장치 선택", "연결·구독 상태", "Ready", "6개 입력 채널 시각화"],
-    implementation: "BLE 연결 상태와 입력 이벤트를 별도 표시 경로로 두고, 재검색·재연결과 2열×3단 채널 점등을 진단 화면에서 처리했습니다. 공개 페이지에는 동일한 흐름을 재현한 가상 장치 데모를 사용했습니다.",
-    result: "연결 상태와 입력 채널을 분리해 보면서, 실기기 문제가 연결 단계인지 센서 입력 단계인지 플레이 진입 전에 좁힐 수 있게 했습니다.",
-    feedback: "위 데모는 진단 화면의 동작을 재구성한 가상 장치 화면입니다. 실제 BLE 연결 테스트와 구분해서 볼 수 있도록 검색·연결·채널 입력 흐름을 담았습니다.",
+// 파트는 게임 흐름 순서다. 장치 연결은 두 게임이 함께 쓰고, 그 뒤로 리듬과 격투 두 갈래로 나뉜다.
+// origin: "planned"는 직접 기획한 파트, "requested"는 받은 요구를 구현한 파트다.
+const cases = [
+  {
+    id: "ble-diagnostics",
+    step: "장치 연결",
+    origin: "planned",
+    scope: "장치 연결·진단 화면 기획과 구현, 인계받은 사내 연결 코드의 빌드 대응·확장, 장치 목록·연결·구독 상태 관리, 위치별 입력 표시, 게임별 입력 범위 연결",
     demo: "demos/index.html#ble-demo",
-    cta: "코드맵 · BLE 연결 상태와 6채널 진단 흐름 보기"
+    demoLabel: "가상 장치 진단 데모 열기",
+    title: "어디를 쳤을 때 들어오는지 보이는 장치 연결·진단 화면",
+    nodeId: "ble",
+    card: "타격 장치를 찾아 연결하고, 여섯 위치의 센서가 어느 정도 힘으로·어디를 쳤을 때 들어오는지 플레이 전에 확인하는 연결·진단 화면",
+    play: "게임에 들어가기 전에 장치를 검색해 연결하고, 여섯 위치를 직접 쳐 보며 확인합니다. 연결되면 초록으로, 타격이 들어온 위치는 빨간 점멸로 표시돼, 통신 문제인지 특정 센서 문제인지를 플레이 진입 전에 구분할 수 있게 됐습니다.",
+    intent: "이 게임은 2열 × 3단 실물 타격 장치 하나를 격투와 리듬 두 게임이 함께 씁니다. 인계받은 사내 연결 코드는 장치를 연결해 줄 뿐, 센서가 제대로 신호를 보내는지 확인할 방법이 없었습니다.",
+    design: "그래서 연결 도구를 진단 도구로 기획했습니다. 센서마다 신호가 들어오는지, 어느 정도 힘으로·어느 범위를 쳤을 때 들어오는지 직접 쳐 보며 확인하고, 연결이 유지되는지와 어디서 끊기는지를 화면 표시와 로그로 봅니다. 장치 검색·연결 해제·재연결도 이 화면에서 바로 할 수 있게 했습니다.",
+    build: "BLE 저수준 통신은 Asset Store 플러그인을, 기본 연결은 인계받은 사내 코드를 쓰고, 이를 실제 빌드 앱에서 동작하도록 고치고 넓혔습니다. 검색된 장치를 중복 없이 목록에 띄우고, 장치 선택·연결·해제와 데이터 구독·해제를 이었습니다. 연결·구독 상태를 화면이 받아 볼 수 있게 상태 전달을 넓혔고, 격투와 리듬이 쓰는 입력 범위가 달라 게임마다 진단 화면을 맞췄습니다.",
+    problems: [
+      { problem: "입력을 확인하려면 플레이 화면에 들어가 장치를 쳐 봐야 했습니다. 반응이 없을 때 연결이 끊긴 것인지, 구독이 안 된 것인지, 연결은 됐는데 특정 위치의 센서만 문제인지 구분할 수 없었습니다.", judgment: "센서 신호와 타격 세기·범위를 직접 쳐 보며 확인할 수 있어야 장치 문제를 게임과 떼어 볼 수 있고, 연결 상태와 끊기는 지점도 눈으로 보여야 한다고 판단했습니다.", solution: "연결·구독 상태와 입력 이벤트를 서로 다른 표시 경로로 나누고, 여섯 위치를 실제 배치대로 그려 신호가 들어온 위치를 점멸시켰습니다." },
+      { problem: "인계받은 코드에는 완성된 설정 화면과 재시도 흐름이 없었습니다.", judgment: "연결 해제·재연결·장치 검색을 편하게 하는 것도 이 도구가 해야 할 일이라고 판단했습니다.", solution: "다시 검색할 때 기존 연결을 먼저 정리한 뒤 탐색하도록 흐름을 만들고, 검색·연결·해제를 같은 화면에 두었습니다." },
+    ],
+    structure: ["장치 검색", "장치 선택", "연결·구독 상태", "Ready", "6개 입력 채널 시각화"],
+    implementation: "BLE 연결 상태와 입력 이벤트를 별도 표시 경로로 두고, 재검색·재연결과 2열 × 3단 채널 점등을 진단 화면에서 처리했습니다. 실제 제품명·장치 식별자·UUID·패킷 규칙은 공개하지 않으므로, 공개 페이지에는 같은 흐름을 재현한 가상 장치 데모를 두었습니다.",
+    evidence: "공개 자료는 가상 장치 데모입니다. 장애 감소율이나 점검 시간은 측정하지 않았습니다.",
+    feedback: "장애 감소율이나 점검 시간 같은 수치는 남기지 못했습니다. 원본 화면과 장치 정보는 공개할 수 없어 가상 장치 데모로만 보여 줍니다.",
   },
-  "mediapipe-bridge": {
-    number: "04",
-    step: "격투 · 포즈 인식",
+  {
+    id: "bpm-chart",
+    step: "리듬 · 채보 제작",
+    origin: "planned",
+    scope: "BPM 방식 전환 건의, 채보 데이터 구조·제작 흐름 설계, Unity EditorWindow 채보 편집기, JSON 입출력·레인별 기록, BPM 기반 인게임 노트 타이밍, 다른 두 작업자용 도구화",
+    demo: "demos/index.html#rhythm-demo",
+    demoLabel: "BPM 채보 데모 열기",
+    title: "박자에 정확히 맞는 노트를 만드는 BPM 채보 도구",
+    nodeId: "rhythm",
+    card: "작업자의 손 반응 대신 곡의 BPM·Offset을 기준으로 노트를 놓아, 노트가 박자에서 어긋나는 불쾌함을 줄인 채보 제작 도구",
+    play: "본인을 포함한 작업자 3명이 같은 박자 기준으로 채보를 만들었고, 플레이에서 노트가 판정 지점의 박자에 맞게 들어오는 것을 확인했습니다. 동료는 노트를 박자 단위로 옮길 수 있어 작업이 수월하고 결과가 일정하다고 평가했습니다.",
+    intent: "기존 채보는 음악을 틀어 놓고 작업자가 네 레인의 키를 눌러, 누른 시점을 절대 시간으로 저장하는 녹화 방식이었습니다. 초안은 빨리 나왔지만 작업자의 반응 시간만큼 노트가 박자에서 조금씩 어긋났습니다.",
+    design: "박자가 어긋난 노트는 플레이하는 사람에게 불쾌함을 주므로, 박자 자체의 정확도를 높여야 한다고 보고 BPM 단위로 채보를 만드는 도구를 건의했습니다. 곡마다 BPM·Offset·활성 레인을 두고, 노트는 녹화한 시각이 아니라 박자 위치로 저장하고 고칩니다. 개발자가 아닌 작업자도 같은 기준으로 만들고 고칠 수 있어야 했습니다.",
+    build: "Unity EditorWindow에서 곡과 JSON 채보를 고르고, 음악을 재생하며 네 레인 입력을 기록한 뒤 박자 간격 위에서 레인별 노트를 편집해 JSON으로 내보냅니다. 인게임 노트 출력도 녹화된 절대 시간 대신 같은 BPM·Offset 기준으로 재생 시각을 계산하게 바꿔, 제작 도구와 인게임이 서로 다른 시간 기준을 갖지 않게 했습니다.",
+    problems: [
+      { problem: "녹화 방식에서는 키를 누른 시점이 곧 채보의 기준이라, 박자에서 벗어난 노트를 고치려면 구간을 다시 들으며 시간값을 하나씩 손봐야 했습니다. 작업자마다 반응 시간이 달라 기록 기준도 달랐습니다.", judgment: "시간값을 하나씩 보정해서는 어긋남이 계속 남으므로, 플레이어가 느끼는 불쾌함을 줄이려면 노트를 음악의 박자 체계 자체에 묶어야 한다고 판단했습니다.", solution: "BPM·Offset·Beat를 제작과 실행의 공통 기준으로 정하고, 편집기와 인게임 노트 생성이 같은 박자 시계로 시간을 계산하게 했습니다." },
+      { problem: "작업자들이 도구를 쓰면서 스크롤 이동, BPM 단위 이동, 노트 동기화에서 문제가 나왔습니다.", solution: "사용 중 찾은 문제를 고치며 작업 흐름을 다듬었습니다." },
+    ],
+    structure: ["곡 메타데이터", "BPM·Offset·Beat Clock", "EditorWindow 기록·편집", "Chart JSON", "인게임 노트 스폰"],
+    implementation: "EditorWindow가 BPM·Offset·Beat와 레인 데이터를 JSON으로 저장하고, 런타임 스폰은 같은 Clock으로 Beat를 재생 시간에 맞춥니다. 회사 음원·채보·UI는 공개하지 않으므로, 공개 페이지에는 같은 박자 기준을 재현한 웹 데모를 두었습니다.",
+    evidence: "편집 결과를 실제 플레이로 확인했습니다. 제작 시간과 박자 오차율은 측정하지 않았습니다.",
+    feedback: "제작 시간과 박자 오차율은 따로 측정하지 않아 개선을 수치로 말할 수 없습니다. 원본 도구는 공개할 수 없어 웹 데모로 흐름만 보여 줍니다.",
+  },
+  {
+    id: "photon-rhythm",
+    step: "리듬 · 1대1 대전",
+    origin: "requested",
+    scope: "Photon 예제 기반 1대1 매칭과 리듬 플레이 연결, 플레이 중 내 점수·상대 점수 표시, 종료 후 판정 기록·최종 점수 비교",
+    heroMedia: "photonPlay",
+    title: "점수를 겨루는 1대1 리듬 대전",
+    nodeId: "photon",
+    card: "리듬 게임에 1대1 대전을 붙여, 플레이 중 서로의 점수와 끝난 뒤 결과를 두 화면에서 함께 보게 한 연결",
+    play: "두 클라이언트에서 한쪽의 점수가 다른 쪽 화면의 상대 점수로 그대로 표시되고, 결과 화면에서도 두 플레이어의 최종 점수가 서로 대응합니다.",
+    intent: "혼자 기록을 쌓는 리듬 게임에, 다른 사용자와 점수를 겨루는 1대1 대전을 더하는 것이 요구였습니다.",
+    design: "플레이 중 내 점수와 상대 점수를 함께 보여 주고, 끝난 뒤 각자의 판정 기록과 최종 점수를 비교하는 것은 리듬 게임 멀티플레이의 기본이라 그 구성으로 만들었습니다.",
+    build: "Photon 예제 코드를 바탕으로 실시간 1대1 매칭과 리듬 플레이 환경을 직접 연결했습니다. 플레이 화면에 상대 점수를 표시하고, 종료 후 결과 화면에 판정 기록·최대 콤보와 두 플레이어의 최종 점수를 보여 줍니다. 기존 C++ 로그인·기록 서버 연동과는 별개의 작업입니다.",
+    problems: [],
+    structure: ["Photon 1대1 매칭", "리듬 게임 플레이", "내 점수·상대 점수 표시", "종료 후 결과 확인"],
+    implementation: "Photon 예제의 매칭 흐름을 리듬 게임 진행에 연결하고, 플레이 중 상대 점수 표시와 종료 후 판정 기록·최종 점수 화면을 이었습니다.",
+    evidence: "두 클라이언트 실행 화면으로 점수 표시와 결과 연결을 확인했습니다. 화면은 공개를 확인받은 자료이며, 회사·제품명이 있는 창 제목줄만 잘랐습니다.",
+    feedback: "점수 표시와 결과 연결을 보여 주는 자료이며, 정밀한 시간 동기화나 네트워크 지연은 측정하지 않았습니다.",
+  },
+  {
+    id: "mediapipe-bridge",
+    step: "격투 · 포즈 데이터",
+    origin: "requested",
+    scope: "MediaPipe 실행 환경 비교·선정, 웹 설정 화면(카메라·30/60FPS·목적지), 관절 좌표 JSON 가공·스케일 조정, Node.js 중계와 두 수신처 전달, Windows 실행 파일 패키징, Unity 리깅 수신부 프로토타입",
+    title: "카메라 동작을 두 곳에 보내는 포즈 데이터 도구",
     nodeId: "pose",
-    title: "MediaPipe 실행 환경 선택과 이중 데이터 전달",
-    card: "카메라 Landmark를 Unity 리깅과 자세 판정 경로에 각각 전달하기 위한 실행 환경·브리지 검증",
-    situation: "카메라 환경에 따라 관절 오버레이가 흔들리거나 동작보다 늦게 따라왔고, 출력이 끊기는 경우도 있었습니다. 이 데이터는 Unity 캐릭터 동기화뿐 아니라 별도의 Python 자세 판정 모듈에도 전달되어야 했습니다.",
-    alternatives: "Python·Linux·Web 실행 환경을 직접 비교했습니다. 프레임 수만이 아니라 카메라 호환성, 움직임 연속성, 관절 좌표의 흔들림을 함께 확인했습니다.",
-    decision: "60FPS 지원과 관절 출력의 안정성을 기준으로 Web 실행 환경을 선택했습니다. 이후 Landmark 좌표를 가공·스케일 조정해 Unity 리깅 경로와 Python 자세 판정 경로로 각각 전달했습니다.",
-    structure: ["카메라", "MediaPipe Web", "Landmark 가공·스케일", "Unity 리깅", "Python 자세 판정", "BLE 타격과 최종 판정"],
-    implementation: "Web에서 얻은 Landmark를 Unity 소비 좌표로 가공한 뒤 UDP 포트 두 개로 전달했습니다. 하나는 Unity 리깅 검증용, 다른 하나는 팀원이 만든 Python 자세 판정 모듈의 입력용입니다.",
-    result: "두 수신처가 필요한 데이터를 각각 받을 수 있는 브리지 경로를 구성했습니다. 발차기 자세 판정과 실제 타격 신호가 모두 들어와야 공격이 성립하도록 게임 판정에 연결했습니다.",
-    feedback: "관절 추론에는 MediaPipe를 활용했고, 자세 분류 모델 학습은 팀원이 담당했습니다. 저는 실행 환경 비교와 데이터 전달을 맡았으며, Unity 리깅 경로는 검증용 프로토타입으로 구성했습니다.",
-    cta: "코드맵 · MediaPipe Landmark 이중 전달 구조 보기"
-  }
-};
-
-cases["photon-rhythm"] = {
-  number:"03", step:"리듬 · 1대1 대전", nodeId:"photon", title:"Photon 기반 1대1 리듬 게임",
-  card:"리듬 플레이에 경쟁 요소를 더한 예제 기반 매칭·점수·결과 연동",
-  situation:"혼자 기록을 쌓는 리듬 게임에 다른 사용자와 점수를 겨루는 재미를 더하고자 했습니다.",
-  alternatives:"기존 리듬 플레이에 1대1 경쟁을 더하기 위해 Photon 예제의 매칭 흐름을 활용하고, 게임 진행과 점수 표시를 연결하는 방향으로 잡았습니다.",
-  alternativesLabel:"구현 방향",
-  decision:"Photon 예제 코드를 바탕으로 실시간 1대1 매칭과 게임 플레이 환경을 직접 구현했습니다. 경쟁 상황을 확인할 수 있도록 내 점수와 상대 점수를 함께 표시했습니다.",
-  structure:["Photon 1대1 매칭","리듬 게임 플레이","내 점수·상대 점수 표시","종료 후 결과 확인"],
-  implementation:"플레이 중 상대 점수 표시와 종료 후 판정 기록·최종 점수 화면을 연결했습니다. 이 흐름은 기존 C++ 로그인·기록 서버 연동과 별개의 작업입니다.",
-  result:"두 클라이언트의 플레이 화면에서 내 점수와 상대 점수가 서로 대응했고, 결과 화면에서도 두 플레이어의 최종 점수가 서로 대응하는 모습을 확인했습니다.",
-  feedback:"예제를 게임에 맞게 연결해 매칭부터 점수 비교와 결과 확인까지 구성한 사례입니다. 아래 화면은 두 클라이언트의 점수 표시를 보여주며, 정밀한 시간 동기화나 네트워크 지연을 측정한 자료는 아닙니다.",
-  cta:"코드맵 · Photon 1대1 매칭과 점수 표시 흐름 보기"
-};
-
-nodes.photon.evidence = [
-  {src:"assets/evidence/photon-rhythm-play.png",alt:"두 클라이언트의 리듬 게임 플레이와 상호 점수 표시",title:"플레이 중 상대 점수 표시",caption:"왼쪽 내 점수 1,292점 ↔ 오른쪽 상대 점수 1,292점. 반대쪽 216점도 서로 대응합니다."},
-  {src:"assets/evidence/photon-rhythm-result.png",alt:"두 클라이언트의 판정 기록과 최종 점수 비교",title:"종료 후 결과 확인",caption:"최종 점수 2,133점과 5,169점이 각 화면의 내 점수·상대 점수에 대응합니다."}
+    card: "카메라로 잡은 관절 좌표를 흔들림이 적은 실행 환경에서 뽑아, 캐릭터 리깅과 자세 판정(팀원) 두 곳에 각각 보내는 웹 도구",
+    play: "웹 도구에서 카메라와 목적지를 설정하면 관절 좌표가 Unity 리깅 쪽과 자세 판정 쪽으로 각각 전달됩니다. 격투 게임은 이 자세 판정과 실제 타격 신호가 함께 들어올 때 공격이 성립합니다(자세 분류와 판정 연결은 팀원).",
+    intent: "격투 게임은 카메라로 사용자의 움직임을 추적해 캐릭터에 반영하고, 발차기 자세와 실제 타격 신호를 함께 판정합니다(자세 분류 모델과 판정은 팀원 담당). 이를 위해 관절 데이터를 안정적으로 뽑아 Unity와 자세 판정 모듈에 전달하는 도구가 요구됐습니다.",
+    design: "실행 환경마다 지원 프레임과 관절 추출 품질이 달라 하나를 바로 고를 수 없었습니다. 같은 관절 데이터를 캐릭터 리깅과 자세 판정이 각자 독립적으로 받아 쓸 수 있어야 했습니다.",
+    build: "Google MediaPipe 웹 예제를 회사 사용 흐름에 맞게 고쳐 카메라 선택·30/60FPS·목적지 IP·포트를 고르는 설정 화면을 만들고, 관절 좌표를 수신 측 JSON 형식과 스케일로 가공했습니다. Node.js 중계 서버가 이 데이터를 UDP 포트 두 개로 나눠 Unity 리깅 쪽과 Python 자세 판정 쪽에 보냅니다. 웹 소스는 난독화한 뒤 Windows 실행 파일로 묶었습니다.",
+    problems: [
+      { problem: "카메라 환경에 따라 관절 오버레이가 흔들리거나 동작보다 늦게 따라왔고, 출력이 끊기기도 했습니다. Linux 환경은 60FPS로 돌았지만 관절 추출 품질이 요구에 못 미쳤습니다.", judgment: "지원 프레임만으로는 실제 움직임 품질을 알 수 없으므로, 카메라 호환성·움직임의 연속성·관절 흔들림을 직접 보며 골라야 한다고 판단했습니다.", solution: "Python·Linux·Web을 실제 카메라로 비교해, 움직임을 가장 부드럽게 인식하고 좌표가 안정적인 Web 방식을 택했습니다." },
+      { problem: "관절 데이터는 Unity 캐릭터 동기화뿐 아니라 별도의 Python 자세 판정 모듈에도 가야 했습니다.", solution: "중계 단계에서 전달 경로를 둘로 나눠, 두 수신처가 같은 데이터를 각자 받게 했습니다." },
+    ],
+    structure: ["카메라", "MediaPipe Web", "Landmark 가공·스케일", "Node.js 중계", "UDP → Unity 리깅", "UDP → Python 자세 판정(팀원)"],
+    implementation: "Web에서 얻은 Landmark를 수신 측 좌표로 가공한 뒤 UDP 포트 두 개로 전달했습니다. 하나는 Unity 리깅용, 다른 하나는 팀원이 만든 Python 자세 판정 모듈의 입력용입니다.",
+    evidence: "실행 환경 비교는 관절 오버레이를 보며 한 정성 비교입니다. 환경별 지연과 정확도는 수치로 측정하지 않았습니다.",
+    feedback: "환경별 지연과 정확도를 수치로 남기지 못했습니다. Unity 리깅 수신부는 프로토타입을 만들었지만 이후 상급자가 수정해 최종 채택 여부를 확인하지 못했습니다. 회사 로고·목적지·내부 데이터 형식은 공개하지 않습니다.",
+  },
 ];
 
-const expandedTreeGroups = new Set(treeGroups.map((group) => group.id));
-const navStack = [];
+// 전체 시스템 지도: 갈래별 축 → 하위 노드 → 상세 → 구조·설계 노트.
+// 담당 칸은 구현 기준이다. 채보 도구와 장치 연결 화면만 직접 기획했다.
+const ownerLabel = { mine: "직접 구현", both: "직접 구현 후 다른 사람이 수정", team: "팀원·기존 코드", ext: "외부 기술" };
+const systemMap = {
+  lead: "축을 누르면 하위 구조가, 노드를 누르면 담당과 설계 노트가 열립니다. 채보 도구와 장치 연결 화면은 직접 기획했고, 색은 구현 담당입니다.",
+  teamOnlyNote: "구현은 팀원·기존 코드입니다.",
+  mineNote: "같은 축 배치에서 직접 구현한 노드만 남겼습니다. 리듬·격투 게임 본체와 자세 판정은 팀원·기존 코드입니다.",
+  chainTitle: "장치 입력이 두 게임으로 이어지는 흐름",
+  flowNote: "장치 연결은 두 게임이 함께 쓰고, 그 뒤로 리듬과 격투 두 갈래로 나뉩니다.",
+  des: {
+    1: "센서가 어떻게 들어오는지 플레이 전에 확인한다",
+    2: "박자가 어긋나는 불쾌함을 줄인다",
+    3: "점수를 겨루는 1대1 대전",
+    4: "자세와 실제 타격이 함께 맞아야 공격이 된다",
+  },
+  axes: [
+    { id: "device", title: "장치 연결 · 공통", des: [1], nodes: ["bleUi", "blePlugin"] },
+    { id: "chart", title: "리듬 · 채보 제작", des: [2], nodes: ["chartTool", "noteTiming"] },
+    { id: "rhythm", title: "리듬 · 플레이", des: [3], nodes: ["rhythmCore", "duel"] },
+    { id: "fight", title: "격투 · 포즈와 판정", des: [4], nodes: ["poseTool", "rigging", "poseInference", "classifier", "fightJudge", "fightCore"] },
+  ],
+  base: { id: "base", title: "기반", des: [], nodes: ["server", "network"] },
+  nodes: {
+    bleUi: { title: "장치 연결·진단 화면", owner: "mine", by: "본인 (인계받은 사내 연결 코드를 수정·확장)", does: "장치 검색·연결·해제와 여섯 위치의 입력을 플레이 전에 확인한다", code: "원본 비공개 · 공개 설계 노트와 가상 장치 데모", codeNode: "ble", caseId: "ble-diagnostics" },
+    blePlugin: { title: "BLE 저수준 통신", owner: "ext", by: "Asset Store 플러그인", does: "장치와의 저수준 BLE 통신", code: "비공개" },
+    chartTool: { title: "BPM 채보 제작 도구", owner: "mine", by: "본인", does: "BPM·Offset 기준으로 노트를 기록·편집해 JSON으로 내보낸다", code: "원본 비공개 · 공개 설계 노트와 웹 데모", codeNode: "rhythm", caseId: "bpm-chart" },
+    noteTiming: { title: "인게임 노트 타이밍", owner: "mine", by: "본인", does: "같은 BPM·Offset 기준으로 노트가 나올 시각을 계산한다", code: "원본 비공개 · 공개 설계 노트", codeNode: "rhythm_runtime", caseId: "bpm-chart" },
+    rhythmCore: { title: "리듬 게임 본체", owner: "team", by: "팀원·기존 코드", does: "노트 판정·점수·플레이 화면", code: "비공개" },
+    duel: { title: "1대1 매칭·점수·결과", owner: "mine", by: "본인 (Photon 예제 기반)", does: "1대1 매칭과 플레이 중 상대 점수, 종료 후 결과 비교", code: "원본 비공개 · 실행 화면", codeNode: "photon", caseId: "photon-rhythm" },
+    poseTool: { title: "포즈 데이터 웹 도구·중계", owner: "mine", by: "본인 (MediaPipe 웹 예제를 개조)", does: "관절 좌표를 가공해 Unity 리깅과 자세 판정 두 곳에 보낸다", code: "원본 비공개 · 공개 설계 노트", codeNode: "pose", caseId: "mediapipe-bridge" },
+    rigging: { title: "Unity 리깅 수신부", owner: "both", by: "프로토타입 본인 / 최종 수정 상급자 (채택 여부 미확인)", does: "관절 좌표를 캐릭터 뼈대 회전으로 바꾼다", code: "원본 비공개 · 공개 설계 노트", codeNode: "pose_unity", caseId: "mediapipe-bridge" },
+    poseInference: { title: "관절 추론", owner: "ext", by: "Google MediaPipe", does: "카메라 영상에서 관절 좌표를 뽑는다", code: "외부 라이브러리" },
+    classifier: { title: "자세 분류 모델", owner: "team", by: "팀원", does: "관절 데이터로 발차기 종류와 높이를 분류한다", code: "비공개" },
+    fightJudge: { title: "자세 + 타격 결합 판정", owner: "team", by: "팀원", does: "발차기 자세와 실제 타격 신호가 함께 들어오면 공격을 성립시킨다", code: "비공개" },
+    fightCore: { title: "격투 게임 본체", owner: "team", by: "팀원·기존 코드 (UFE 기반)", does: "격투 진행·캐릭터·연출", code: "비공개" },
+    server: { title: "C++ 서버–Unity 연동", owner: "both", by: "초기 구현 본인 / 이후 상급자가 다듬음", does: "로그인·계정·랭킹·플레이 기록 요청을 서버와 DB로 잇는다", code: "원본 비공개 · 공개 설계 노트", codeNode: "server" },
+    network: { title: "네트워크 계층", owner: "ext", by: "오픈소스 HNetwork", does: "서버 네트워크 통신", code: "외부 라이브러리" },
+  },
+  // 내가 맡은 부분 보기에서 그리는 연결(사례 문서로 확인한 것만).
+  chain: [
+    ["bleUi", "rhythmCore", "리듬은 상·중단 4개 입력"],
+    ["bleUi", "fightJudge", "타격 위치 신호"],
+    ["chartTool", "noteTiming", "같은 BPM·Offset 기준"],
+    ["noteTiming", "rhythmCore", ""],
+    ["rhythmCore", "duel", "점수"],
+    ["poseTool", "rigging", "UDP"],
+    ["poseTool", "classifier", "UDP"],
+    ["classifier", "fightJudge", "자세 결과"],
+  ],
+};
+
+// 탐색기 노드의 담당 표시. owner가 없으면 직접 구현이다.
+const codeOwnerTag = {};
+
+const treeGroups = [
+  { title: "전체 구조", ids: ["overview"] },
+  { title: "파트 1 · 장치 연결", ids: ["ble", "ble_adapter", "ble_ui", "ble_input"] },
+  { title: "파트 2 · 리듬 · 채보 제작", ids: ["rhythm", "rhythm_model", "rhythm_editor", "rhythm_runtime"] },
+  { title: "파트 3 · 리듬 · 1대1 대전", ids: ["photon", "photon_match", "photon_score", "photon_result"] },
+  { title: "파트 4 · 격투 · 포즈 데이터", ids: ["pose", "pose_evaluation", "pose_transform", "pose_relay", "pose_unity"] },
+  { title: "그 밖의 코드 · 게임 서버 연동", ids: ["server", "server_dispatch", "server_workers", "server_db"] },
+];
+// 묶음의 첫 노드가 시스템, 나머지는 그 하위 구조다(탐색기 들여쓰기).
+treeGroups.forEach((group) => group.ids.forEach((id, index) => { nodes[id].kind = index === 0 ? "system" : "class"; }));
+
+const mapState = { mode: "all", axis: null, node: null };
+
+function mapAxisById(id) {
+  if (id === systemMap.base.id) return systemMap.base;
+  return systemMap.axes.find((axis) => axis.id === id) || null;
+}
+
+function mapDesText(list) {
+  return list.map((n) => systemMap.des[n]).join(" · ");
+}
+
+function mapHash() {
+  const parts = [mapState.axis, mapState.node].filter(Boolean);
+  return mapState.mode === "mine" ? "#map=mine" : parts.length ? `#map=${parts.join("/")}` : "#systems";
+}
+
+function setMapHash() {
+  writeHash(mapHash());
+}
+
+function renderSystemMap() {
+  const root = els.systemMap;
+  const { mode } = mapState;
+  const axis = mapAxisById(mapState.axis);
+  const node = mapState.node ? systemMap.nodes[mapState.node] : null;
+  const crumbs = [`<button type="button" data-map-go="">${escapeHtml(projectName)}</button>`];
+  if (mode === "all" && axis) crumbs.push(node ? `<button type="button" data-map-go="${axis.id}">${escapeHtml(axis.title)}</button>` : `<span>${escapeHtml(axis.title)}</span>`);
+  if (mode === "all" && node) crumbs.push(`<span>${escapeHtml(node.title)}</span>`);
+
+  let body = "";
+  if (mode === "mine") body = renderMapMine();
+  else if (node) body = renderMapNode(node);
+  else if (axis) body = renderMapAxis(axis);
+  else body = renderMapTop();
+
+  root.innerHTML = `
+    <div class="map-head">
+      <div>
+        <h2>한 판의 순서로 본 전체 구조</h2>
+        <p class="map-lead">${escapeHtml(systemMap.lead)}</p>
+      </div>
+      <div class="map-modes" role="group" aria-label="보기 선택">
+        <button type="button" data-map-mode="all" class="${mode === "all" ? "is-active" : ""}">전체 구조</button>
+        <button type="button" data-map-mode="mine" class="${mode === "mine" ? "is-active" : ""}">내가 맡은 부분</button>
+      </div>
+    </div>
+    ${mode === "all" ? `<nav class="map-crumb" aria-label="위치">${crumbs.join('<span aria-hidden="true">›</span>')}</nav>` : ""}
+    ${body}
+    <div class="map-legend">${Object.keys(ownerLabel).filter((owner) => Object.values(systemMap.nodes).some((n) => n.owner === owner)).map((owner) => `<span><i class="is-${owner}"></i>${ownerLabel[owner]}</span>`).join("")}</div>`;
+
+  root.querySelectorAll("[data-map-mode]").forEach((button) => button.addEventListener("click", () => {
+    mapState.mode = button.dataset.mapMode;
+    mapState.axis = null;
+    mapState.node = null;
+    setMapHash();
+    renderSystemMap();
+  }));
+  root.querySelectorAll("[data-map-go]").forEach((button) => button.addEventListener("click", () => {
+    mapState.mode = "all";
+    mapState.axis = button.dataset.mapGo || null;
+    mapState.node = null;
+    setMapHash();
+    renderSystemMap();
+  }));
+  root.querySelectorAll("[data-map-node]").forEach((button) => button.addEventListener("click", () => {
+    const [axisId, nodeId] = button.dataset.mapNode.split("/");
+    mapState.mode = "all";
+    mapState.axis = axisId;
+    mapState.node = nodeId;
+    setMapHash();
+    renderSystemMap();
+  }));
+  root.querySelectorAll("[data-map-code]").forEach((button) => button.addEventListener("click", () => {
+    setAppView("code", { resetNode: false });
+    selectNode(button.dataset.mapCode, { preserveScroll: false });
+  }));
+  root.querySelectorAll("[data-map-case]").forEach((button) => button.addEventListener("click", () => selectCase(button.dataset.mapCase)));
+}
+
+function mapAxisCard(axis, index, onlyMine) {
+  const ids = axis.nodes.filter((id) => !onlyMine || systemMap.nodes[id].owner !== "team");
+  const mineCount = axis.nodes.filter((id) => systemMap.nodes[id].owner !== "team").length;
+  const inner = onlyMine && !ids.length
+    ? `<p>${escapeHtml(systemMap.teamOnlyNote)}</p>`
+    : onlyMine
+    ? `<ul>${ids.map((id) => `<li><button type="button" class="map-chip is-${systemMap.nodes[id].owner}" data-map-node="${axis.id}/${id}">${escapeHtml(systemMap.nodes[id].title)}</button></li>`).join("")}</ul>`
+    : `<p>${escapeHtml(systemMap.des[axis.des[0]])}</p><small>하위 ${axis.nodes.length}개 · 직접 ${mineCount}개</small>`;
+  const tag = onlyMine ? "div" : "button";
+  const attrs = onlyMine ? "" : ` type="button" data-map-go="${axis.id}"`;
+  return `<${tag} class="map-axis"${attrs}>
+      <h3>${escapeHtml(axis.title)}</h3>
+      ${inner}
+    </${tag}>`;
+}
+
+function renderMapTop() {
+  const base = systemMap.base;
+  return `
+    <div class="map-axes">${systemMap.axes.map((axis, i) => mapAxisCard(axis, i, false)).join("")}</div>
+    <p class="map-feedback">${escapeHtml(systemMap.flowNote)}</p>
+    <div class="map-base">
+      <span>${escapeHtml(base.title)}</span>
+      ${base.nodes.map((id) => `<button type="button" class="map-chip is-${systemMap.nodes[id].owner}" data-map-node="${base.id}/${id}">${escapeHtml(systemMap.nodes[id].title)}</button>`).join("")}
+    </div>`;
+}
+
+function renderMapAxis(axis) {
+  const desLine = axis.des.length ? `<p class="map-des">이 축의 목표 · ${escapeHtml(mapDesText(axis.des))}</p>` : `<p class="map-des">모든 축을 받치는 뼈대</p>`;
+  return `${desLine}
+    <div class="map-nodes">${axis.nodes.map((id) => {
+      const n = systemMap.nodes[id];
+      return `<button type="button" class="map-node is-${n.owner}" data-map-node="${axis.id}/${id}">
+          <h3>${escapeHtml(n.title)}</h3>
+          <p>${escapeHtml(n.does)}</p>
+          <small>${ownerLabel[n.owner]}</small>
+        </button>`;
+    }).join("")}</div>`;
+}
+
+function renderMapNode(n) {
+  const axis = mapAxisById(mapState.axis);
+  const actions = [
+    n.caseId ? `<button type="button" class="case-cta" data-map-case="${n.caseId}">이 파트 읽기</button>` : "",
+    n.codeNode && nodes[n.codeNode] ? `<button type="button" class="case-open" data-map-code="${n.codeNode}">구조와 설계 노트 보기</button>` : "",
+  ].join("");
+  return `
+    <article class="map-detail is-${n.owner}">
+      <h3>${escapeHtml(n.title)} <small>${ownerLabel[n.owner]}</small></h3>
+      <dl>
+        <dt>하는 일</dt><dd>${escapeHtml(n.does)}</dd>
+        <dt>구현</dt><dd>${escapeHtml(n.by)}</dd>
+        <dt>이 축의 목표</dt><dd>${axis && axis.des.length ? escapeHtml(mapDesText(axis.des)) : "—"}</dd>
+        <dt>코드</dt><dd><code>${escapeHtml(n.code)}</code></dd>
+      </dl>
+      ${actions ? `<div class="map-actions">${actions}</div>` : ""}
+    </article>`;
+}
+
+function renderMapMine() {
+  const axisOf = (id) => [...systemMap.axes, systemMap.base].find((axis) => axis.nodes.includes(id));
+  const link = (id) => `<button type="button" class="map-chip is-${systemMap.nodes[id].owner}" data-map-node="${axisOf(id).id}/${id}">${escapeHtml(systemMap.nodes[id].title)}</button>`;
+  return `
+    <p class="map-des">${escapeHtml(systemMap.mineNote)}</p>
+    <div class="map-axes is-mine">${systemMap.axes.map((axis, i) => mapAxisCard(axis, i, true)).join("")}</div>
+    <section class="map-chain">
+      <h3>${escapeHtml(systemMap.chainTitle)} · 사례 문서로 확인한 연결</h3>
+      <ol>${systemMap.chain.map(([from, to, note]) => `<li>${link(from)}<span aria-hidden="true">→</span>${link(to)}${note ? `<small>${escapeHtml(note)}</small>` : ""}</li>`).join("")}</ol>
+    </section>
+    <div class="map-base"><span>기반</span>${systemMap.base.nodes.map(link).join("")}</div>`;
+}
+
+
+const expandedTreeGroups = new Set();
+let treeSearchQuery = "";
+
 let currentNodeId = "overview";
 let currentCaseId = null;
-let treeSearchQuery = "";
-const defaultGraphScale = 1;
-let graphRenderScale = 0.6;
-let graphScale = defaultGraphScale;
-let graphBaseSize = { width: 760, height: 420 };
+// 보고 있는 화면: "cases"(파트 목록) | "case"(파트 글) | "systems"(부록 지도) | "code"(부록 코드).
+let currentView = "cases";
+// 부록에서 "돌아가기"로 되돌아갈 마지막 파트.
+let lastCaseId = null;
 let currentNotes = [];
+let graphScale = 1;
+let graphBaseSize = { width: 760, height: 420 };
+const navStack = [];
 
 const els = {
   layout: document.getElementById("layout"),
   caseHub: document.getElementById("case-hub"),
-  caseCards: document.getElementById("case-cards"),
+  systemMap: document.getElementById("system-map"),
+  appendixBar: document.getElementById("appendix-bar"),
+  caseCards: document.getElementById("case-card-list"),
   caseDetail: document.getElementById("case-detail"),
   tree: document.getElementById("tree"),
-  search: document.getElementById("explorer-search"),
+  treeSearch: document.getElementById("explorer-search"),
   title: document.getElementById("node-title"),
   summary: document.getElementById("node-summary"),
+  graphWrap: document.getElementById("graph-wrap"),
+  graph: document.getElementById("graph"),
+  detailGrid: document.getElementById("detail-grid"),
+  scriptSection: document.getElementById("script-section"),
+  evidenceSection: document.getElementById("evidence-section"),
+  codePanel: document.getElementById("code-panel"),
+  codeResizer: document.getElementById("code-resizer"),
   intent: document.getElementById("intent"),
   issue: document.getElementById("issue"),
   final: document.getElementById("final"),
   next: document.getElementById("next"),
-  graph: document.getElementById("graph"),
-  graphWrap: document.getElementById("graph-wrap"),
   scripts: document.getElementById("script-list"),
-  evidenceSection: document.getElementById("evidence-section"),
-  evidenceTitle: document.getElementById("evidence-title"),
   evidence: document.getElementById("evidence"),
   codePath: document.getElementById("code-path"),
   codeActions: document.getElementById("code-actions"),
   codePreview: document.getElementById("code-preview"),
-  codeResizer: document.getElementById("code-resizer"),
-  codePanel: document.getElementById("code-panel"),
-  back: document.getElementById("nav-back"),
-  zoomOut: document.getElementById("zoom-out"),
-  zoomReset: document.getElementById("zoom-reset"),
-  zoomIn: document.getElementById("zoom-in"),
-  theme: document.getElementById("theme-toggle"),
-  modal: document.getElementById("media-modal"),
-  modalClose: document.getElementById("modal-close"),
-  modalImage: document.getElementById("modal-image"),
-  modalCaption: document.getElementById("modal-caption")
 };
 
 mermaid.initialize({
   startOnLoad: false,
   securityLevel: "loose",
   theme: "base",
-  flowchart: { curve: "basis", htmlLabels: true },
+  flowchart: { htmlLabels: true, curve: "basis", nodeSpacing: 55, rankSpacing: 70 },
   themeVariables: {
-    primaryColor: "#dff7ec",
-    primaryTextColor: "#17211d",
-    primaryBorderColor: "#54b894",
-    lineColor: "#58736a",
-    secondaryColor: "#eef4ff",
-    tertiaryColor: "#fff7df",
-    fontFamily: "Inter, Pretendard, Segoe UI, sans-serif"
-  }
+    primaryColor: "#fff8e8",
+    primaryTextColor: "#1d232d",
+    primaryBorderColor: "#a56a22",
+    lineColor: "#6f7785",
+    secondaryColor: "#e8f7f5",
+    tertiaryColor: "#f4f6fa",
+    fontFamily: "Segoe UI, Noto Sans KR, Arial",
+    fontSize: "16px",
+  },
 });
 
-function normalize(value) {
-  return String(value || "").toLowerCase().replace(/\s+/g, " ").trim();
+
+function getCase(id) {
+  return cases.find((item) => item.id === id) || null;
 }
 
-function setHash(value) {
-  const next = value ? `#${value}` : "";
-  if (window.location.hash !== next) history.replaceState(null, "", next || window.location.pathname);
+// 파트 번호는 게임 흐름 순서다(README의 파트 표와 같은 순서).
+function casePartLabel(item) {
+  return `파트 ${cases.indexOf(item) + 1} · ${item.step}`;
+}
+
+function renderCaseCards() {
+  els.caseCards.innerHTML = cases.map((item) => `
+    <article class="case-card">
+      <p class="case-number">${escapeHtml(casePartLabel(item))}</p>
+      <h3>${escapeHtml(item.title)}</h3>
+      <p>${escapeHtml(item.card)}</p>
+      <button type="button" class="case-open" data-case-id="${escapeHtml(item.id)}">파트 읽기 →</button>
+    </article>
+  `).join("");
+
+  els.caseCards.querySelectorAll("[data-case-id]").forEach((button) => {
+    button.addEventListener("click", () => selectCase(button.dataset.caseId));
+  });
+}
+
+// 파트 화면: 기획(또는 받은 요구) → 구현 → 문제와 판단(있을 때) → 결과, 그 아래 이 파트의 구조.
+function renderCaseDetail(item) {
+  if (!item) {
+    els.caseDetail.hidden = true;
+    els.caseDetail.innerHTML = "";
+    return;
+  }
+
+  const problems = item.problems.map((entry) => `
+    <li>
+      <p class="case-problem"><strong>${entry.expected ? "예상한 문제" : "문제"}</strong>${escapeHtml(entry.problem)}</p>
+      ${entry.judgment ? `<p class="case-judgment"><strong>판단</strong>${escapeHtml(entry.judgment)}</p>` : ""}
+      <p class="case-solution"><strong>해결</strong>${escapeHtml(entry.solution)}</p>
+    </li>
+  `).join("");
+  const flow = item.structure.map((step, index) => `
+    <li><span>${String(index + 1).padStart(2, "0")}</span>${escapeHtml(step)}</li>
+  `).join("");
+
+  const heroItem = item.heroMedia ? evidence[item.heroMedia] : null;
+  // 정지 이미지는 재생 표시 없이 자르지 않고 보여 준다.
+  const heroIsStill = heroItem && !mediaOf(heroItem).video;
+  const resultMedia = heroItem
+    ? `<button type="button" class="case-hero-media${heroIsStill ? " is-still" : ""}" data-hero-media aria-label="${heroIsStill ? "결과 화면 크게 보기" : "결과 영상 재생"}: ${escapeHtml(heroItem.caption)}">
+        <img src="${escapeHtml(mediaOf(heroItem).poster)}" alt="">
+        <span class="play-badge" aria-hidden="true">${heroIsStill ? "크게 보기" : "▶ 재생"}</span>
+        <span class="case-hero-caption">${escapeHtml(heroItem.caption)}</span>
+      </button>`
+    : "";
+  const stat = item.heroStat
+    ? `<div class="case-hero-stat">
+        <strong>${escapeHtml(item.heroStat.value)}</strong>
+        <span>${escapeHtml(item.heroStat.label)}</span>
+        <small>${escapeHtml(item.heroStat.note)}</small>
+      </div>`
+    : "";
+  const nextCase = cases[cases.indexOf(item) + 1] || null;
+  const nextLink = nextCase
+    ? `<button type="button" class="case-open" data-case-next="${escapeHtml(nextCase.id)}">다음 파트 · ${escapeHtml(nextCase.step)} →</button>`
+    : `<button type="button" class="case-open" data-case-list>파트 목록으로 →</button>`;
+
+  els.caseDetail.hidden = false;
+  els.caseDetail.innerHTML = `
+    <header class="case-detail-head">
+      <div>
+        <p class="case-number">${escapeHtml(projectName.toUpperCase())} · ${escapeHtml(casePartLabel(item))}</p>
+        <h2>${escapeHtml(item.title)}</h2>
+        <p class="case-scope"><strong>이 파트에서 직접 만든 것</strong>${escapeHtml(item.scope)}</p>
+      </div>
+      <button type="button" class="case-back" data-case-list>파트 목록</button>
+    </header>
+    <div class="case-story-grid">
+      <article class="is-wide"><h3>${item.origin === "planned" ? "1 기획 — 이렇게 만들자고 제안했다" : "1 받은 요구 — 이 파트가 해야 했던 일"}</h3><p>${escapeHtml(item.intent)}</p><p>${escapeHtml(item.design)}</p></article>
+      <article class="is-wide"><h3>2 구현 — 이렇게 만들었다</h3><p>${escapeHtml(item.build)}</p></article>
+      ${problems ? `<article class="is-wide"><h3>3 문제와 판단 — 이렇게 판단해 풀었다</h3><ol class="case-problems">${problems}</ol></article>` : ""}
+    </div>
+    <section class="case-result${resultMedia ? "" : " is-text-only"}">
+      <div class="case-result-text">
+        <h3>${problems ? "4" : "3"} 결과 — 플레이에서 보이는 것</h3>
+        <p>${escapeHtml(item.play)}</p>
+        <p class="case-result-limit"><strong>남은 한계</strong>${escapeHtml(item.feedback)}</p>
+        ${item.demo ? `<a class="case-open case-demo" href="${escapeHtml(item.demo)}">${escapeHtml(item.demoLabel)} →</a>` : ""}
+      </div>
+      ${resultMedia}
+    </section>
+    <nav class="case-next" aria-label="이어서 읽기">${nextLink}</nav>
+    <section class="case-code-intro">
+      <p class="eyebrow">이 파트의 구조</p>
+      <section class="case-flow"><h3>구현 흐름</h3><ol>${flow}</ol></section>
+      <section class="case-implementation"><h3>구현과 근거</h3><p>${escapeHtml(item.implementation)}</p><h3>확인 방법</h3><p>${escapeHtml(item.evidence)}</p>${stat}</section>
+      <div class="case-actions"><button class="case-cta" type="button" data-case-node="${escapeHtml(item.nodeId)}">구조 다이어그램과 설계 노트 보기 <span aria-hidden="true">↓</span></button></div>
+    </section>
+  `;
+
+  els.caseDetail.querySelectorAll("[data-case-list]").forEach((button) => {
+    button.addEventListener("click", () => setAppView("cases"));
+  });
+  const heroButton = els.caseDetail.querySelector("[data-hero-media]");
+  if (heroButton) heroButton.addEventListener("click", () => openMedia(heroItem));
+  const nextButton = els.caseDetail.querySelector("[data-case-next]");
+  if (nextButton) nextButton.addEventListener("click", () => {
+    selectCase(nextButton.dataset.caseNext);
+    window.scrollTo({ top: 0 });
+  });
+  els.caseDetail.querySelector("[data-case-node]").addEventListener("click", () => {
+    document.getElementById("graph-wrap").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 }
 
 function updateAppNavigation(view) {
@@ -525,320 +875,316 @@ function updateAppNavigation(view) {
   });
 }
 
-function renderCaseCards() {
-  els.caseCards.innerHTML = "";
-  const orderedCases = Object.entries(cases).sort(([, left], [, right]) => Number(left.number) - Number(right.number));
-  orderedCases.forEach(([id, item]) => {
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "case-card";
-    card.innerHTML = `
-      <span class="case-number">CASE ${item.number} · 플레이 흐름 ${escapeHtml(item.step)}</span>
-      <h3>${escapeHtml(item.title)}</h3>
-      <p>${escapeHtml(item.card)}</p>
-      <span class="case-card-link">사례 읽기 <span aria-hidden="true">→</span></span>`;
-    card.addEventListener("click", () => selectCase(id));
-    els.caseCards.appendChild(card);
-  });
+// 화면 전환은 주소를 쌓아 브라우저 뒤로 가기가 직전 화면(파트)으로 돌아오게 한다.
+function writeHash(hash) {
+  if (window.location.hash === hash) return;
+  history.pushState(null, "", hash);
 }
 
-function renderCaseDetail(item) {
-  if (!item) {
-    els.caseDetail.hidden = true;
-    els.caseDetail.innerHTML = "";
-    return;
-  }
-
-  const structure = item.structure.map((step, index) => `
-    <li><span>${String(index + 1).padStart(2, "0")}</span>${escapeHtml(step)}</li>`).join("");
-  const heroImage = nodes[item.nodeId].evidence?.[0];
-  let heroVisual = "";
-  if (heroImage) {
-    heroVisual = `<button type="button" class="case-hero-media" data-hero-image aria-label="${escapeHtml(heroImage.title)} 확대">
-      <img src="${escapeHtml(heroImage.src)}" alt="${escapeHtml(heroImage.alt)}">
-      <span><strong>${escapeHtml(heroImage.title)} <span aria-hidden="true">↗</span></strong>${escapeHtml(heroImage.caption)}</span>
-    </button>`;
-  } else if (item.demo) {
-    heroVisual = `<a class="case-hero-demo" href="${escapeHtml(item.demo)}">데모 랩에서 직접 해보기 <span aria-hidden="true">→</span></a>`;
-  }
-
-  els.caseDetail.hidden = false;
-  els.caseDetail.innerHTML = `
-    <div class="case-detail-head">
-      <button class="case-back" type="button" data-app-view="cases">← 사례 목록</button>
-      <p class="case-number">CASE ${item.number} · 플레이 흐름 ${escapeHtml(item.step)}</p>
-      <h2>${escapeHtml(item.title)}</h2>
-    </div>
-    <section class="case-hero${heroVisual ? "" : " is-text-only"}">
-      <div class="case-hero-text">
-        <p class="case-hero-summary">${escapeHtml(item.card)}</p>
-        <h3>확인한 결과</h3>
-        <p>${escapeHtml(item.result)}</p>
-      </div>
-      ${heroVisual}
-    </section>
-    <div class="case-story-grid">
-      <article><h3>상황</h3><p>${escapeHtml(item.situation)}</p></article>
-      <article><h3>${escapeHtml(item.alternativesLabel || "검토한 방식")}</h3><p>${escapeHtml(item.alternatives)}</p></article>
-      <article class="case-decision"><h3>선택한 방식</h3><p>${escapeHtml(item.decision)}</p></article>
-    </div>
-    <section class="case-structure"><h3>구조·구현 흐름</h3><ol>${structure}</ol></section>
-    <section class="case-implementation"><h3>구현과 근거</h3><p>${escapeHtml(item.implementation)}</p></section>
-    <section class="case-feedback"><h3>확인 범위와 돌아본 점</h3><p>${escapeHtml(item.feedback)}</p></section>
-    <div class="case-actions"><button class="case-cta" type="button" data-case-diagram>${escapeHtml(item.cta)} <span aria-hidden="true">↓</span></button></div>`;
-
-  els.caseDetail.querySelector("[data-app-view='cases']").addEventListener("click", () => setAppView("cases"));
-  if (heroImage) {
-    els.caseDetail.querySelector("[data-hero-image]").addEventListener("click", () => openImage(heroImage));
-  }
-  els.caseDetail.querySelector("[data-case-diagram]").addEventListener("click", () => {
-    els.graphWrap.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+function resetScroll() {
+  window.scrollTo({ top: 0 });
+  const main = document.querySelector(".main-panel");
+  if (main) main.scrollTop = 0;
 }
 
-function setAppView(view, { updateUrl = true } = {}) {
-  const showCases = view === "cases";
-  els.caseHub.hidden = !showCases;
-  els.layout.hidden = showCases;
-  updateAppNavigation(view);
-
-  if (showCases) {
-    currentCaseId = null;
-    els.layout.classList.remove("case-mode");
-    renderCaseDetail(null);
-    if (updateUrl) setHash("cases");
-    return;
-  }
-
+function setAppView(view, options = {}) {
+  if (currentCaseId) lastCaseId = currentCaseId;
   currentCaseId = null;
+  currentView = view;
   els.layout.classList.remove("case-mode");
+  els.layout.classList.toggle("map-mode", view === "systems");
   renderCaseDetail(null);
-  if (updateUrl) setHash(view === "code" ? "code" : "systems");
-  if (view === "systems") navigate("overview", false);
-  else {
-    renderEvidence(nodes[currentNodeId]);
-    renderNotes(nodes[currentNodeId]);
+  els.caseHub.hidden = view !== "cases";
+  els.systemMap.hidden = view !== "systems";
+  els.layout.hidden = view === "cases";
+  updateAppNavigation(view);
+  renderAppendixBar();
+  renderTree();
+  if (view === "systems") renderSystemMap();
+  // 부록의 전체 설계 노트는 항상 전체 구조에서 시작한다. 지도에서 특정 노드로 갈 때만 resetNode:false.
+  if (view === "code" && options.resetNode !== false) {
+    navStack.length = 0;
+    selectNode("overview", { pushHistory: false, preserveScroll: false, preserveCase: true });
   }
+  if (options.updateHash !== false) writeHash(view === "systems" ? mapHash() : `#${view}`);
+  resetScroll();
 }
 
-function selectCase(id, { updateUrl = true } = {}) {
-  const item = cases[id];
+function selectCase(id, options = {}) {
+  const item = getCase(id);
   if (!item) return;
-  currentCaseId = id;
+  currentCaseId = item.id;
+  lastCaseId = item.id;
+  currentView = "case";
+  els.layout.classList.add("case-mode");
+  els.layout.classList.remove("map-mode");
   els.caseHub.hidden = true;
   els.layout.hidden = false;
-  els.layout.classList.add("case-mode");
+  els.systemMap.hidden = true;
   updateAppNavigation("cases");
   renderCaseDetail(item);
-  if (updateUrl) setHash(`case=${encodeURIComponent(id)}`);
-  navigate(item.nodeId, false, { preserveCase: true });
-  window.scrollTo({ top: 0, behavior: "instant" });
+  renderAppendixBar();
+  renderTree();
+  if (options.updateHash !== false) writeHash(`#case=${encodeURIComponent(item.id)}`);
+  resetScroll();
+  selectNode(item.nodeId, { pushHistory: false, preserveScroll: false, preserveCase: true });
 }
 
-function openInitialView() {
-  const hash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
-  if (hash.startsWith("case=")) {
-    selectCase(hash.slice("case=".length), { updateUrl: false });
+// 부록 화면 맨 위 막대: 지금 위치와, 읽던 파트로 돌아가는 길.
+function renderAppendixBar() {
+  const labels = { systems: "전체 시스템 지도", code: "전체 설계 노트" };
+  const label = labels[currentView];
+  els.appendixBar.hidden = !label;
+  if (!label) {
+    els.appendixBar.innerHTML = "";
     return;
   }
-  if (hash === "systems" || hash === "code") {
-    setAppView(hash, { updateUrl: false });
-    return;
-  }
-  setAppView("cases", { updateUrl: false });
+  const other = currentView === "systems" ? "code" : "systems";
+  const back = getCase(lastCaseId);
+  els.appendixBar.innerHTML = `
+    <div class="appendix-where"><span>부록</span><strong>${label}</strong></div>
+    <div class="appendix-actions">
+      <button type="button" class="text-link-button" data-appendix-other>${labels[other]} →</button>
+      <button type="button" class="appendix-back" data-appendix-back>${back ? `← ${escapeHtml(casePartLabel(back))}` : "← 내가 맡은 파트"}</button>
+    </div>`;
+  els.appendixBar.querySelector("[data-appendix-other]").addEventListener("click", () => setAppView(other));
+  els.appendixBar.querySelector("[data-appendix-back]").addEventListener("click", () => {
+    if (back) selectCase(back.id);
+    else setAppView("cases");
+  });
 }
 
 function renderTree() {
   els.tree.innerHTML = "";
-  const query = normalize(treeSearchQuery);
+  const query = treeSearchQuery.trim().toLocaleLowerCase("ko-KR");
+  let visibleItemCount = 0;
 
-  const overviewButton = createTreeButton("overview", "전체 개요", "tree-item");
-  if (!query || normalize("overview interactive game systems").includes(query)) {
-    els.tree.appendChild(overviewButton);
+  const addHeading = (text) => {
+    const heading = document.createElement("h3");
+    heading.className = "tree-section-title";
+    heading.textContent = text;
+    els.tree.appendChild(heading);
+  };
+  const addItem = (text, onClick, active, counts = true) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "tree-item";
+    button.textContent = text;
+    if (active) {
+      button.classList.add("active");
+      button.setAttribute("aria-current", "true");
+    }
+    button.addEventListener("click", onClick);
+    els.tree.appendChild(button);
+    if (counts) visibleItemCount += 1;
+  };
+
+  // 위: 내가 맡은 파트(게임 흐름 순서). 아래: 부록. 전체 코드 트리는 부록 화면에서만 펼친다.
+  addHeading("내가 맡은 파트");
+  cases
+    .filter((item) => !query || `${item.step} ${item.title}`.toLocaleLowerCase("ko-KR").includes(query))
+    .forEach((item) => addItem(casePartLabel(item), () => selectCase(item.id), item.id === currentCaseId));
+
+  addHeading("부록");
+  addItem("전체 시스템 지도", () => setAppView("systems"), currentView === "systems", false);
+  if (currentView !== "code") {
+    addItem("전체 설계 노트", () => setAppView("code"), false, false);
+    finishTree();
+    return;
   }
+  addHeading("부록 · 전체 설계 노트");
 
   treeGroups.forEach((group) => {
-    const ids = [group.id, ...group.children];
-    const matches = ids.filter((id) => {
+    const groupMatches = group.title.toLocaleLowerCase("ko-KR").includes(query);
+    const visibleIds = group.ids.filter((id) => {
       const node = nodes[id];
-      return !query || normalize(`${node.title} ${node.summary}`).includes(query);
+      if (!node) return false;
+      return !query || groupMatches || node.title.toLocaleLowerCase("ko-KR").includes(query);
     });
-    if (query && matches.length === 0) return;
+
+    if (visibleIds.length === 0) return;
 
     const wrapper = document.createElement("div");
     wrapper.className = "tree-group";
+    const title = document.createElement("button");
+    title.type = "button";
+    title.className = "tree-title";
+    title.textContent = group.title;
+    title.setAttribute("aria-label", group.title);
+    const isExpanded = Boolean(query) || expandedTreeGroups.has(group.title);
+    title.setAttribute("aria-expanded", String(isExpanded));
+    wrapper.appendChild(title);
 
-    const header = document.createElement("button");
-    header.type = "button";
-    header.className = `tree-title${currentNodeId === group.id ? " active" : ""}`;
-    const expanded = query || expandedTreeGroups.has(group.id);
-    header.textContent = group.title;
-    header.setAttribute("aria-expanded", String(Boolean(expanded)));
-    header.addEventListener("click", () => {
-      if (expandedTreeGroups.has(group.id)) expandedTreeGroups.delete(group.id);
-      else expandedTreeGroups.add(group.id);
-      navigate(group.id);
+    const items = document.createElement("div");
+    items.className = "tree-group-items";
+    items.hidden = !isExpanded;
+
+    title.addEventListener("click", () => {
+      if (expandedTreeGroups.has(group.title)) {
+        expandedTreeGroups.delete(group.title);
+      } else {
+        expandedTreeGroups.add(group.title);
+      }
       renderTree();
     });
-    wrapper.appendChild(header);
 
-    if (expanded) {
-      const children = document.createElement("div");
-      children.className = "tree-group-items";
-      group.children.forEach((id) => {
-        if (query && !matches.includes(id)) return;
-        children.appendChild(createTreeButton(id, nodes[id].title, "tree-item child"));
-      });
-      wrapper.appendChild(children);
-    }
+    visibleIds.forEach((id) => {
+      const node = nodes[id];
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `tree-item ${node.kind === "class" ? "child" : ""}`;
+      button.dataset.id = id;
+      button.textContent = codeOwnerTag[node.owner] ? `${node.title} · ${codeOwnerTag[node.owner].tree}` : node.title;
+      button.addEventListener("click", () => selectNode(id));
+      if (id === currentNodeId) button.classList.add("active");
+      items.appendChild(button);
+      visibleItemCount += 1;
+    });
+
+    wrapper.appendChild(items);
     els.tree.appendChild(wrapper);
   });
+
+  finishTree();
+
+  function finishTree() {
+    if (visibleItemCount > 0) return;
+    const empty = document.createElement("p");
+    empty.className = "tree-empty";
+    empty.textContent = "일치하는 파트나 노드가 없습니다.";
+    els.tree.appendChild(empty);
+  }
 }
 
-function createTreeButton(id, label, className) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = `${className}${currentNodeId === id ? " active" : ""}`;
-  button.textContent = label;
-  button.addEventListener("click", () => navigate(id));
-  return button;
-}
-
-async function navigate(id, pushHistory = true, { preserveCase = false } = {}) {
-  if (!nodes[id]) return;
-  if (!preserveCase && currentCaseId) {
+async function selectNode(id, options = {}) {
+  const node = nodes[id];
+  if (!node) return;
+  if (!options.preserveCase) {
+    const leavingCase = Boolean(currentCaseId);
+    if (leavingCase) lastCaseId = currentCaseId;
     currentCaseId = null;
     els.layout.classList.remove("case-mode");
     renderCaseDetail(null);
-    updateAppNavigation("systems");
-    setHash("systems");
+    if (leavingCase) {
+      currentView = "code";
+      updateAppNavigation("code");
+      renderAppendixBar();
+      renderTree();
+      writeHash("#code");
+    }
   }
-  if (pushHistory && currentNodeId !== id) navStack.push(currentNodeId);
+  const scrollState = captureScrollState();
+  const shouldPushHistory = options.pushHistory !== false && currentNodeId && currentNodeId !== id;
+  if (shouldPushHistory) navStack.push(currentNodeId);
   currentNodeId = id;
-  const node = nodes[id];
-
-  els.title.textContent = node.title;
-  els.summary.textContent = node.summary;
-  els.intent.textContent = node.intent;
-  els.issue.textContent = node.issue;
-  els.final.textContent = node.final;
-  els.next.textContent = node.next;
-
-  renderEvidence(node);
-  renderNotes(node);
-  renderTree();
   updateBackButton();
+  document.querySelectorAll(".tree-item[data-id]").forEach((item) => item.classList.toggle("active", item.dataset.id === id));
+  els.title.textContent = node.title;
+  els.summary.textContent = codeOwnerTag[node.owner] ? `${codeOwnerTag[node.owner].summary} · ${node.summary || ""}` : node.summary || "";
+  els.intent.textContent = node.intent || "";
+  els.issue.textContent = node.issue || "";
+  els.final.textContent = node.final || "";
+  els.next.textContent = node.next || "";
+  renderNotes(node);
+  renderEvidence(node);
   await renderGraph(node);
+  if (options.preserveScroll !== false) restoreScrollState(scrollState);
+}
+
+
+
+
+function renderEvidence(node) {
+  els.evidence.innerHTML = "";
+  // 사례 화면에서는 맨 위 대표 영상을 아래 목록에서 빼서 같은 화면이 두 번 나오지 않게 한다.
+  const activeCase = currentCaseId ? getCase(currentCaseId) : null;
+  const heroItem = activeCase && activeCase.heroMedia ? evidence[activeCase.heroMedia] : null;
+  const items = (node.evidence || []).filter((item) => item !== heroItem);
+  els.evidenceSection.querySelector("h2").textContent = activeCase ? "추가 실행 화면" : "실행 화면";
+  els.evidenceSection.hidden = items.length === 0;
+  items.forEach((item) => {
+    const media = mediaOf(item);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "evidence-item";
+    button.innerHTML = `<img src="${escapeHtml(media.poster)}" alt="" loading="lazy">${media.video ? '<span class="play-badge" aria-hidden="true">▶</span>' : ""}<span>${escapeHtml(item.caption)}</span>`;
+    button.addEventListener("click", () => openMedia(item));
+    els.evidence.appendChild(button);
+  });
 }
 
 async function renderGraph(node) {
-  els.graph.removeAttribute("data-processed");
   els.graph.className = "mermaid";
-  els.graph.textContent = node.graph;
+  els.graph.removeAttribute("data-processed");
+  els.graph.textContent = node.graph || "flowchart TD\nempty[No graph]";
   try {
     await mermaid.run({ nodes: [els.graph] });
-    attachGraphClicks(node);
     captureGraphBaseSize();
-    graphRenderScale = getGraphRenderScale(node);
-    setGraphScale(defaultGraphScale);
-  } catch (error) {
+    applyGraphScale();
+    attachGraphClicks(node);
+  } catch (err) {
     renderGraphFallback(node);
-    console.error(error);
   }
 }
 
 function renderGraphFallback(node) {
-  const links = Object.values(node.links || {});
-  const related = [...new Set(links)].filter((id) => nodes[id]);
+  const classButtons = [...new Set(Object.values(node.links || {}))].map((id) => {
+    const target = nodes[id];
+    if (!target) return "";
+    return `<button type="button" data-node-id="${escapeHtml(id)}">${escapeHtml(target.title)}</button>`;
+  }).join("");
   els.graph.className = "graph-fallback";
   els.graph.innerHTML = `
-    <p class="graph-fallback-label">시스템 구조 요약</p>
-    <h3>${escapeHtml(node.title)}</h3>
-    <p>${escapeHtml(node.summary)}</p>
-    <div class="graph-fallback-links"></div>`;
-  const container = els.graph.querySelector(".graph-fallback-links");
-  related.forEach((id) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = nodes[id].title;
-    button.addEventListener("click", () => navigate(id));
-    container.appendChild(button);
+    <p class="graph-fallback-kicker">STRUCTURE SUMMARY</p>
+    <strong>${escapeHtml(node.title)}</strong>
+    <p>${escapeHtml(node.summary || "")}</p>
+    <div class="graph-fallback-nodes">${classButtons || "<span>이 노드에는 연결된 하위 구조가 없습니다.</span>"}</div>
+    <p class="graph-fallback-note">그래프 라이브러리를 불러올 수 없는 환경에서도, 관련 구조와 설계 노트 탐색은 계속 사용할 수 있습니다.</p>
+  `;
+  els.graph.querySelectorAll("[data-node-id]").forEach((button) => {
+    button.addEventListener("click", () => selectNode(button.dataset.nodeId));
   });
-  graphBaseSize = { width: 760, height: 280 };
-  graphRenderScale = 1;
-  setGraphScale(1);
 }
 
-function getGraphRenderScale(node) {
-  if (node === nodes.overview) return 1.1;
-
-  const nodeCount = els.graph.querySelectorAll("g.node").length;
-  if (nodeCount <= 3) return 1.05;
-  if (nodeCount === 4) return 0.95;
-  if (nodeCount === 5) return 0.85;
-  return 0.75;
-}
-
+// 그래프 노드 이름이 다른 노드의 제목이거나 node.links에 있으면 그 노드로 이동한다.
 function attachGraphClicks(node) {
-  const links = node.links || {};
-  els.graph.querySelectorAll("g.node").forEach((element) => {
-    const label = normalize(element.textContent);
-    const target = Object.entries(links).find(([key]) => label.includes(normalize(key)));
-    if (!target) return;
-    element.style.cursor = "pointer";
-    element.setAttribute("tabindex", "0");
-    const open = () => navigate(target[1]);
-    element.addEventListener("click", open);
-    element.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") open();
-    });
+  const labels = new Map();
+  Object.entries(nodes).forEach(([id, item]) => labels.set(normalizeLabel(item.title), id));
+  Object.entries(node.links || {}).forEach(([label, id]) => labels.set(normalizeLabel(label), id));
+  els.graph.querySelectorAll("g.node").forEach((group) => {
+    const target = labels.get(normalizeLabel(group.textContent || ""));
+    if (!target || !nodes[target]) return;
+    group.classList.add("graph-clickable");
+    group.addEventListener("click", () => selectNode(target));
   });
 }
 
+// 공개 데모·사례 문서와 설계 노트를 카드로 보여 주고, 노트를 누르면 오른쪽 칸에 띄운다.
 function renderNotes(node) {
   els.scripts.innerHTML = "";
   currentNotes = node.notes || [];
-
-  if (node.doc && !currentCaseId) {
-    const linkedCase = {rhythm:"bpm-chart",ble:"ble-diagnostics",pose:"mediapipe-bridge"}[currentNodeId];
-    const docLink = document.createElement("a");
-    docLink.className = "script-card";
-    docLink.href = linkedCase ? `#case=${linkedCase}` : `https://github.com/SJ97p/Interactive-Game-Systems-CodeMap/blob/main/${node.doc}`;
-    if (linkedCase) docLink.addEventListener("click", (event) => {
-      event.preventDefault();
-      selectCase(linkedCase);
-    });
-    if (!linkedCase) { docLink.target = "_blank"; docLink.rel = "noreferrer"; }
-    docLink.innerHTML = `<strong>${linkedCase ? "사례와 결과 보기" : "서버 연동 상세 문서 ↗"}</strong><span>${linkedCase ? "배경부터 구현 결과까지" : "GitHub에서 문서 열기"}</span>`;
-    els.scripts.appendChild(docLink);
-  }
-
-  if (node.demo && !currentCaseId) {
-    const demoLink = document.createElement("a");
-    demoLink.className = "script-card";
-    demoLink.href = node.demo;
-    demoLink.innerHTML = `<strong>인터랙티브 데모 열기</strong><span>${node.demo}</span>`;
-    els.scripts.appendChild(demoLink);
-  }
-
+  if (node.demo) els.scripts.insertAdjacentHTML("beforeend", `<a class="script-card" href="${escapeHtml(node.demo)}"><strong>공개 데모 열기 →</strong><p>원본 대신 같은 흐름을 재현한 데모</p></a>`);
+  if (node.doc) els.scripts.insertAdjacentHTML("beforeend", `<a class="script-card" href="${repoBase}${escapeHtml(node.doc)}" target="_blank" rel="noreferrer"><strong>사례 문서 ↗</strong><p>GitHub에서 문서 열기</p></a>`);
   currentNotes.forEach((item, index) => {
+    const card = document.createElement("article");
+    card.className = "script-card";
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "script-card";
-    button.innerHTML = `<strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.language)} · 공개용 요약</span>`;
-    button.addEventListener("click", () => {
-      showNote(index);
-      if (currentCaseId) els.codePanel.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-    els.scripts.appendChild(button);
+    button.textContent = item.name;
+    button.addEventListener("click", () => showNote(index));
+    const desc = document.createElement("p");
+    desc.textContent = `${item.language} · 공개용 요약`;
+    card.append(button, desc);
+    els.scripts.appendChild(card);
   });
-
-  if (currentNotes.length > 0) showNote(0);
-  else {
-    els.codePath.textContent = "공개 설계 노트 없음";
-    els.codeActions.innerHTML = "";
-    els.codePreview.innerHTML = "<code>이 노드에는 공개용 코드 또는 의사 코드가 없습니다.</code>";
+  els.scriptSection.hidden = els.scripts.children.length === 0;
+  if (currentNotes.length) {
+    showNote(0);
+    return;
   }
+  els.codePath.textContent = "";
+  els.codeActions.innerHTML = "";
+  els.codePreview.innerHTML = "<code>이 노드에는 공개 설계 노트가 없습니다. 하위 구조에서 노트를 확인할 수 있습니다.</code>";
 }
 
 function showNote(index) {
@@ -846,146 +1192,228 @@ function showNote(index) {
   if (!item) return;
   els.codePath.textContent = item.name;
   els.codeActions.innerHTML = "";
-
-  const copy = document.createElement("button");
-  copy.type = "button";
-  copy.textContent = "복사";
-  copy.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(item.source);
-    copy.textContent = "복사됨";
-    setTimeout(() => { copy.textContent = "복사"; }, 1200);
+  currentNotes.forEach((other, otherIndex) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = other.name;
+    button.classList.toggle("is-active", otherIndex === index);
+    button.addEventListener("click", () => showNote(otherIndex));
+    els.codeActions.appendChild(button);
   });
-  els.codeActions.appendChild(copy);
-
   els.codePreview.innerHTML = `<code>${escapeHtml(item.source)}</code>`;
 }
 
-function renderEvidence(node) {
-  const images = node.evidence || [];
-  const visibleImages = currentCaseId ? images.slice(1) : images;
-  els.evidenceTitle.textContent = currentCaseId ? "추가 실행 화면" : "실행 화면";
-  els.evidenceSection.hidden = visibleImages.length === 0;
-  els.evidence.innerHTML = "";
+function normalizeLabel(value) {
+  return value
+    .replace(/[+#+\-()[\]{}:,]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase()
+    .replace(/\s*&\s*/g, " ")
+    .replace(/\s*\/\s*/g, " ");
+}
 
-  visibleImages.forEach((image) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "evidence-item";
-    button.setAttribute("aria-label", `${image.title} 확대`);
-    button.innerHTML = `<img src="${escapeHtml(image.src)}" alt="${escapeHtml(image.alt)}" loading="lazy">
-      <span><strong>${escapeHtml(image.title)} <span aria-hidden="true">↗</span></strong>${escapeHtml(image.caption)}</span>`;
-    button.addEventListener("click", () => openImage(image));
-    els.evidence.appendChild(button);
+
+
+
+
+// 현재 노드의 파일 중 그 이름을 "선언"한 파일을 먼저 찾고, 없으면 이름이 나오는 파일을 연다.
+
+
+// 이름의 선언 행(메서드·생성자·속성·필드·이벤트·타입). 호출부·주석·return 문은 제외한다.
+
+// 이동할 행: 선언 행을 우선하고, 없으면 이름이 처음 나오는 행, 그것도 없으면 0(이동 안 함).
+
+
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+
+function captureScrollState() {
+  const main = document.querySelector(".main-panel");
+  return {
+    windowX: window.scrollX,
+    windowY: window.scrollY,
+    mainTop: main ? main.scrollTop : 0,
+    mainLeft: main ? main.scrollLeft : 0,
+    graphTop: els.graphWrap ? els.graphWrap.scrollTop : 0,
+    graphLeft: els.graphWrap ? els.graphWrap.scrollLeft : 0,
+  };
+}
+
+function restoreScrollState(state) {
+  requestAnimationFrame(() => {
+    const main = document.querySelector(".main-panel");
+    if (main) {
+      main.scrollTop = state.mainTop;
+      main.scrollLeft = state.mainLeft;
+    }
+    if (els.graphWrap) {
+      els.graphWrap.scrollTop = state.graphTop;
+      els.graphWrap.scrollLeft = state.graphLeft;
+    }
+    window.scrollTo(state.windowX, state.windowY);
   });
 }
 
-function openImage(image) {
-  els.modalImage.src = image.src;
-  els.modalImage.alt = image.alt;
-  els.modalCaption.textContent = image.caption;
-  els.modal.showModal();
-}
-
-function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
+function openMedia(item) {
+  const modal = document.getElementById("media-modal");
+  const media = mediaOf(item);
+  const image = document.getElementById("modal-image");
+  const video = document.getElementById("modal-video");
+  image.hidden = Boolean(media.video);
+  video.hidden = !media.video;
+  if (media.video) {
+    video.poster = media.poster;
+    video.src = media.video;
+    video.play().catch(() => {});
+  } else {
+    image.src = item.src;
+  }
+  document.getElementById("modal-caption").textContent = item.caption;
+  modal.showModal();
 }
 
 function captureGraphBaseSize() {
   const svg = els.graph.querySelector("svg");
   if (!svg) return;
-  const rect = svg.getBoundingClientRect();
-  graphBaseSize = { width: Math.max(rect.width, 320), height: Math.max(rect.height, 240) };
+  const viewBox = svg.viewBox && svg.viewBox.baseVal;
+  const width = viewBox && viewBox.width ? viewBox.width : parseFloat(svg.getAttribute("width")) || svg.getBoundingClientRect().width || 760;
+  const height = viewBox && viewBox.height ? viewBox.height : parseFloat(svg.getAttribute("height")) || svg.getBoundingClientRect().height || 420;
+  graphBaseSize = { width: Math.max(width, 320), height: Math.max(height, 220) };
+}
+
+function applyGraphScale() {
+  const svg = els.graph.querySelector("svg");
+  if (svg) {
+    svg.style.width = `${graphBaseSize.width * graphScale}px`;
+    svg.style.height = `${graphBaseSize.height * graphScale}px`;
+  }
+  els.graph.style.width = `${graphBaseSize.width * graphScale}px`;
+  els.graph.style.height = `${graphBaseSize.height * graphScale}px`;
+  document.getElementById("zoom-reset").textContent = `${Math.round(graphScale * 100)}%`;
 }
 
 function setGraphScale(next) {
-  graphScale = Math.min(1.8, Math.max(0.4, next));
-  const svg = els.graph.querySelector("svg");
-  if (svg) {
-    svg.style.width = `${graphBaseSize.width * graphRenderScale * graphScale}px`;
-    svg.style.height = `${graphBaseSize.height * graphRenderScale * graphScale}px`;
-    svg.style.maxWidth = "none";
-  }
-  els.zoomReset.textContent = `${Math.round(graphScale * 100)}%`;
+  graphScale = Math.max(0.55, Math.min(2.4, next));
+  applyGraphScale();
 }
+
+document.getElementById("zoom-out").addEventListener("click", () => setGraphScale(graphScale - 0.15));
+document.getElementById("zoom-in").addEventListener("click", () => setGraphScale(graphScale + 0.15));
+document.getElementById("zoom-reset").addEventListener("click", () => setGraphScale(1));
+els.graphWrap.addEventListener("wheel", (event) => {
+  if (!event.ctrlKey && !event.shiftKey) return;
+  event.preventDefault();
+  setGraphScale(graphScale + (event.deltaY < 0 ? 0.12 : -0.12));
+}, { passive: false });
 
 function updateBackButton() {
-  els.back.disabled = navStack.length === 0;
+  const button = document.getElementById("nav-back");
+  if (!button) return;
+  button.disabled = navStack.length === 0;
 }
 
-function setCodePanelWidth(width) {
-  const min = 320;
-  const max = Math.min(760, window.innerWidth * 0.48);
-  const safe = Math.max(min, Math.min(max, width));
-  els.layout.style.setProperty("--code-panel-width", `${safe}px`);
-  localStorage.setItem("portfolio-code-panel-width", String(safe));
-}
+document.getElementById("nav-back").addEventListener("click", () => {
+  const previous = navStack.pop();
+  if (previous) selectNode(previous, { pushHistory: false });
+  updateBackButton();
+});
 
-function startResize(event) {
-  if (window.innerWidth <= 860) return;
-  event.preventDefault();
-  els.layout.classList.add("is-resizing");
+document.getElementById("theme-toggle").addEventListener("click", () => {
+  const enabled = document.body.classList.toggle("dark-theme");
+  document.getElementById("theme-toggle").textContent = enabled ? "White" : "Black";
+});
 
-  const move = (moveEvent) => setCodePanelWidth(window.innerWidth - moveEvent.clientX);
-  const stop = () => {
-    els.layout.classList.remove("is-resizing");
-    window.removeEventListener("pointermove", move);
-    window.removeEventListener("pointerup", stop);
-  };
-  window.addEventListener("pointermove", move);
-  window.addEventListener("pointerup", stop);
-}
+document.getElementById("modal-close").addEventListener("click", () => document.getElementById("media-modal").close());
+document.getElementById("media-modal").addEventListener("close", () => {
+  const video = document.getElementById("modal-video");
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+});
 
-els.search.addEventListener("input", (event) => {
+els.treeSearch.addEventListener("input", (event) => {
   treeSearchQuery = event.target.value;
   renderTree();
 });
 
-els.back.addEventListener("click", () => {
-  const previous = navStack.pop();
-  if (previous) navigate(previous, false);
+const defaultCodePanelWidth = 460;
+
+function setCodePanelWidth(width) {
+  const maximum = Math.min(820, window.innerWidth * 0.62);
+  const nextWidth = Math.max(320, Math.min(maximum, width));
+  els.layout.style.setProperty("--code-panel-width", `${Math.round(nextWidth)}px`);
+  els.codeResizer.setAttribute("aria-valuenow", String(Math.round(nextWidth)));
+}
+
+els.codeResizer.addEventListener("pointerdown", (event) => {
+  if (!window.matchMedia("(min-width: 1281px)").matches) return;
+  els.layout.classList.add("is-resizing");
+  els.codeResizer.setPointerCapture(event.pointerId);
 });
 
-els.zoomOut.addEventListener("click", () => setGraphScale(graphScale - 0.1));
-els.zoomReset.addEventListener("click", () => setGraphScale(defaultGraphScale));
-els.zoomIn.addEventListener("click", () => setGraphScale(graphScale + 0.1));
-els.codeResizer.addEventListener("pointerdown", startResize);
-els.codeResizer.addEventListener("dblclick", () => setCodePanelWidth(460));
+els.codeResizer.addEventListener("pointermove", (event) => {
+  if (!els.layout.classList.contains("is-resizing")) return;
+  setCodePanelWidth(window.innerWidth - event.clientX);
+});
 
+function finishCodePanelResize(event) {
+  if (!els.layout.classList.contains("is-resizing")) return;
+  els.layout.classList.remove("is-resizing");
+  if (els.codeResizer.hasPointerCapture(event.pointerId)) {
+    els.codeResizer.releasePointerCapture(event.pointerId);
+  }
+}
+
+els.codeResizer.addEventListener("pointerup", finishCodePanelResize);
+els.codeResizer.addEventListener("pointercancel", finishCodePanelResize);
+els.codeResizer.addEventListener("dblclick", () => setCodePanelWidth(defaultCodePanelWidth));
 els.codeResizer.addEventListener("keydown", (event) => {
-  const current = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--code-panel-width")) || 460;
-  if (event.key === "ArrowLeft") setCodePanelWidth(current + 20);
-  if (event.key === "ArrowRight") setCodePanelWidth(current - 20);
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home") return;
+  event.preventDefault();
+  if (event.key === "Home") {
+    setCodePanelWidth(defaultCodePanelWidth);
+    return;
+  }
+  const current = parseFloat(getComputedStyle(els.layout).getPropertyValue("--code-panel-width")) || defaultCodePanelWidth;
+  setCodePanelWidth(current + (event.key === "ArrowLeft" ? 24 : -24));
 });
 
-els.theme.addEventListener("click", () => {
-  const dark = document.body.classList.toggle("dark-theme");
-  els.theme.textContent = dark ? "밝은 테마" : "어두운 테마";
-  localStorage.setItem("portfolio-theme", dark ? "dark" : "light");
-});
+setCodePanelWidth(defaultCodePanelWidth);
 
+window.selectNode = selectNode;
 document.querySelectorAll("[data-app-view]").forEach((button) => {
-  if (button.closest("#case-detail")) return;
   button.addEventListener("click", () => setAppView(button.dataset.appView));
 });
 
-els.modalClose.addEventListener("click", () => els.modal.close());
-els.modal.addEventListener("click", (event) => {
-  if (event.target === els.modal) els.modal.close();
-});
-
-if (localStorage.getItem("portfolio-theme") === "dark") {
-  document.body.classList.add("dark-theme");
-  els.theme.textContent = "밝은 테마";
+function openInitialView() {
+  const hash = decodeURIComponent(window.location.hash || "");
+  const caseMatch = hash.match(/^#case=(.+)$/);
+  if (caseMatch && getCase(caseMatch[1])) {
+    selectCase(caseMatch[1], { updateHash: false });
+    return;
+  }
+  const mapMatch = hash.match(/^#map=(.+)$/);
+  if (hash === "#systems" || mapMatch) {
+    const [first, second] = mapMatch ? mapMatch[1].split("/") : [];
+    mapState.mode = first === "mine" ? "mine" : "all";
+    mapState.axis = first && first !== "mine" && mapAxisById(first) ? first : null;
+    mapState.node = mapState.axis && second && systemMap.nodes[second] ? second : null;
+    setAppView("systems", { updateHash: false });
+    return;
+  }
+  if (hash === "#code") {
+    setAppView(hash.slice(1), { updateHash: false });
+    return;
+  }
+  setAppView("cases", { updateHash: false });
 }
 
-setCodePanelWidth(Number(localStorage.getItem("portfolio-code-panel-width")) || 460);
 renderCaseCards();
 renderTree();
 if (window.location.hash.startsWith("#case=")) openInitialView();
-else navigate("overview", false, { preserveCase: true }).then(openInitialView);
-window.addEventListener("hashchange", openInitialView);
+else selectNode("overview", { pushHistory: false, preserveScroll: false, preserveCase: true }).then(openInitialView);
+window.addEventListener("popstate", openInitialView);
