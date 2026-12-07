@@ -19,7 +19,7 @@
 | 인원 | 4인 팀 · 디자인 1인 포함 |
 | 역할 | Unity 클라이언트 개발 / 채보 제작 도구·장치 연결 화면 기획과 구현 / 1대1 리듬 대전·포즈 데이터 도구 구현 |
 | 엔진 / 언어 | Unity / C# / JavaScript / Node.js / C++ |
-| 핵심 기술 | Unity EditorWindow, BLE, Photon, MediaPipe, JSON, UDP·TCP, Node.js·Express |
+| 핵심 기술 | BLE 장치 연결, Unity EditorWindow 도구, Photon 1대1, MediaPipe 포즈 인식, UDP·TCP 연동 |
 
 ## 게임: 실제로 친 타격이 두 게임의 입력이 된다
 
