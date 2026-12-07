@@ -2,7 +2,7 @@ const repoBase = "https://github.com/SJ97p/Interactive-Game-Systems-CodeMap/blob
 const projectName = "Interactive Game Systems";
 
 const evidence = {
-  photonPlay: { src: "assets/evidence/photon-rhythm-play.png", caption: "플레이 중 상대 점수 표시 — 왼쪽 내 점수 1,292점이 오른쪽 화면의 상대 점수로, 반대쪽 216점도 서로 대응합니다." },
+  photonPlay: { src: "assets/evidence/photon-rhythm-play.png", caption: "플레이 중 상대 점수 표시 — 왼쪽 내 점수 1,292점이 오른쪽 화면의 상대 점수로, 반대쪽 276점도 서로 대응합니다." },
   photonResult: { src: "assets/evidence/photon-rhythm-result.png", caption: "종료 후 결과 — 최종 점수 2,133점과 5,169점이 각 화면의 내 점수·상대 점수에 대응합니다." },
 };
 
@@ -380,7 +380,7 @@ nodes.photon = {
   links: { "Photon 1대1 매칭": "photon_match", "내 점수와 상대 점수": "photon_score", "종료 후 결과": "photon_result" }, notes: [photonNote]
 };
 nodes.photon_match = { title:"매칭과 플레이 연결",summary:"Photon 예제 기반 1대1 경쟁 플레이 구성",intent:"다른 사용자와 경쟁하는 환경이 필요했습니다.",issue:"네트워크 예제를 리듬 게임 흐름에 적용해야 했습니다.",final:"예제 코드를 활용해 1대1 매칭과 리듬 플레이 환경을 직접 구성했습니다.",next:"SDK 자체가 아닌 응용 구현을 담당했습니다.",graph:graph(['E["Photon 예제"] --> M["1대1 매칭"]','M --> G["리듬 플레이"]']),notes:[photonNote] };
-nodes.photon_score = { title:"플레이 중 상대 점수 표시",summary:"두 화면의 내 점수와 상대 점수 대응",intent:"플레이 중 경쟁 상황을 확인할 수 있어야 했습니다.",issue:"내 점수만으로는 상대와의 경쟁 상황을 알기 어려웠습니다.",final:"각 플레이 화면에 내 점수와 상대 점수를 표시했습니다.",next:"플레이 화면에서 한쪽의 내 점수 1,292점이 다른 쪽의 상대 점수에, 반대쪽의 216점도 같은 방식으로 표시됩니다.",graph:graph(['A["A의 점수"] --> B["B의 상대 점수 표시"]','C["B의 점수"] --> D["A의 상대 점수 표시"]']),notes:[photonNote] };
+nodes.photon_score = { title:"플레이 중 상대 점수 표시",summary:"두 화면의 내 점수와 상대 점수 대응",intent:"플레이 중 경쟁 상황을 확인할 수 있어야 했습니다.",issue:"내 점수만으로는 상대와의 경쟁 상황을 알기 어려웠습니다.",final:"각 플레이 화면에 내 점수와 상대 점수를 표시했습니다.",next:"플레이 화면에서 한쪽의 내 점수 1,292점이 다른 쪽의 상대 점수에, 반대쪽의 276점도 같은 방식으로 표시됩니다.",graph:graph(['A["A의 점수"] --> B["B의 상대 점수 표시"]','C["B의 점수"] --> D["A의 상대 점수 표시"]']),notes:[photonNote] };
 nodes.photon_result = { title:"종료 후 결과 표시",summary:"개별 판정 기록과 두 플레이어의 최종 점수",intent:"종료 후 각자의 기록과 경쟁 결과를 확인해야 했습니다.",issue:"플레이 중 표시와 결과 화면을 연결해야 했습니다.",final:"개별 판정 기록과 내 점수·상대 점수를 결과 화면에 표시했습니다.",next:"결과 화면에서 2,133점과 5,169점이 양쪽의 내 점수·상대 점수에 각각 대응하는 것을 확인했습니다.",graph:graph(['E["플레이 종료"] --> S["내 점수와 상대 점수"]','E --> L["개별 판정 기록"]','S --> R["결과 화면"]','L --> R']),notes:[photonNote] };
 nodes.overview.graph += '\nR --> PVP["Photon 1대1 경쟁 플레이"]';
 nodes.overview.links["Photon 1대1 경쟁 플레이"]="photon";
